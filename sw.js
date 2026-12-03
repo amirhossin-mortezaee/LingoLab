@@ -1,11 +1,11 @@
 /* LingoLab service worker — cache-first for everything, so the site works offline */
 'use strict';
-const CACHE = 'lingolab-v14';
+const CACHE = 'lingolab-v15';
 const CORE = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './manifest.json', './version.json',
   './css/app.css',
   './js/core.js', './js/srs.js', './js/audio.js', './js/mic.js', './js/speech.js',
-  './js/merge.js', './js/sync.js', './js/qrcode.min.js', './js/ui.js',
+  './js/merge.js', './js/sync.js', './js/qrcode.min.js', './js/update.js', './js/ui.js',
   './js/exercises.js', './js/lesson.js', './js/pages.js', './js/boot.js',
   './js/data/00_curriculum.js', './js/data/01_tables.js',
   './js/data/10_alphabet.js', './js/data/20_phonics.js',
@@ -43,15 +43,40 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+/* Pages (HTML) and the version metadata go to the network first, so a new release
+   actually reaches installed copies. Assets stay cache-first for offline speed. */
+function isLive(url) {
+  return /\/version\.json(\?|$)/.test(url)
+    || /\.html?(\?|$)/.test(url)
+    || /\/(LingoLab\/)?(\?|$)/.test(url);
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = e.request.url;
+  if (url.startsWith(self.location.origin) && isLive(url)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(e.request, { cache: 'no-store' });
+        if (res.ok) cache.put(e.request, res.clone());
+        return res;
+      } catch (err) {
+        const hit = await cache.match(e.request, { ignoreSearch: true })
+          || await cache.match('./index.html', { ignoreSearch: true });
+        if (hit) return hit;
+        throw err;
+      }
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(e.request, { ignoreSearch: true });
     if (hit) return hit;
     try {
       const res = await fetch(e.request);
-      if (res.ok && e.request.url.startsWith(self.location.origin)) cache.put(e.request, res.clone());
+      if (res.ok && url.startsWith(self.location.origin)) cache.put(e.request, res.clone());
       return res;
     } catch (err) {
       const any = await cache.match('./index.html', { ignoreSearch: true });

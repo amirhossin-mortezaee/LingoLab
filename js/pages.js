@@ -104,8 +104,70 @@
     }
   };
 
+  /* ───────── update banner ───────── */
+  /** True when a newer release was found and the user has not pushed it away. */
+  function updateAvailable() {
+    const U = LL.Update;
+    if (!U) return false;
+    const st = U.state();
+    if (!st.newer) return false;
+    return LL.Store.s.settings.skipUpdate !== (st.latest && st.latest.version);
+  }
+
+  /** The one shared action used by the banner, the settings card and the home strip. */
+  function updateAction() {
+    const U = LL.Update;
+    if (U.isAndroid()) return U.start();
+    if (location.protocol === 'file:') { U.start(); return true; }
+    UI.toast('در حال گرفتن نسخه‌ی جدید…');
+    U.reload();
+    return true;
+  }
+
+  /** Fills the strip host. Safe to call again whenever the update state changes. */
+  function renderStrip() {
+    const host = document.getElementById('update-host');
+    if (!host) return;
+    clear(host);
+    if (!updateAvailable()) return;
+    const st = LL.Update.state();
+    const v = (st.latest && st.latest.version) || '';
+    const tap = h('button', { class: 'btn primary', type: 'button' }, '⬆️ به‌روزرسانی');
+    tap.addEventListener('click', updateAction);
+    const close = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'بعداً' }, '✕');
+    close.addEventListener('click', () => { LL.Store.s.settings.skipUpdate = v; LL.Store.save(); clear(host); });
+    host.append(h('div', { class: 'update-strip' },
+      h('span', { class: 'update-strip-ico' }, '🎉'),
+      h('div', { class: 'update-strip-main' }, h('b', {}, 'نسخه‌ی ' + faNum(v) + ' آماده‌ست'), h('span', { class: 'muted small' }, 'همین حالا به‌روزرسانی کن')),
+      tap, close));
+  }
+  document.addEventListener('ll-update', renderStrip);
+
+  function updateStrip(view) {
+    const host = h('div', { id: 'update-host' });
+    view.append(host);
+    renderStrip();
+  }
+  LL.updateAvailable = updateAvailable;
+  LL.updateAction = updateAction;
+  LL.renderUpdate = renderStrip;
+
+  window.__updateReady = function (version) {
+    if (LL.Update) LL.Update.finished();
+    UI.toast('✅ نسخه‌ی ' + faNum(version || '') + ' دانلود شد؛ پنجره‌ی نصب باز می‌شود');
+  };
+  window.__updateFailed = function (msg) {
+    if (LL.Update) LL.Update.finished();
+    if (msg) UI.toast(msg, 'err', 5000);
+  };
+  window.__updateProgress = function (pct) {
+    const bar = document.querySelector('.update-progress .bar-fill');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
+  };
+
   /* ───────── home ───────── */
   P.home = (view) => {
+    updateStrip(view);
     const s = S(), St = LL.Store;
     const activeId = Object.keys(s.active)[0];
     const active = activeId ? D().lesson[activeId] : null;
@@ -593,6 +655,37 @@
       row('خروجی گرفتن', h('button', { class: 'btn ghost', type: 'button', onclick: exportBackup }, '⬇️ ذخیره‌ی فایل پشتیبان'), window.AndroidBackup ? 'در اندروید محل ذخیره را خودت انتخاب می‌کنی (مثلاً Downloads).' : ''),
       row('بازیابی', h('div', { class: 'col' }, h('button', { class: 'btn ghost', type: 'button', onclick: pickBackup }, '⬆️ انتخاب فایل پشتیبان'), file), 'پیشرفت فعلی با فایل پشتیبان جایگزین می‌شه.'),
       row('شروع از نو', h('button', { class: 'btn danger', type: 'button', onclick: () => UI.modal({ title: 'همه‌چیز پاک بشه؟', body: h('p', {}, 'همه‌ی پیشرفت، امتیاز و کلمه‌های مرور پاک می‌شن و برنمی‌گردن.'), actions: [{ label: 'نه، بی‌خیال' }, { label: 'پاک کن', kind: 'danger', onClick: () => { LL.Store.reset(); LL.Router.go('home'); LL.Router.run(); } }] }) }, '🗑️ پاک کردن همه‌ی پیشرفت'))));
+    /* update */
+    const U = LL.Update;
+    const upState = h('div', { class: 'col update-state' });
+    const upBtn = h('button', { class: 'btn primary', type: 'button' }, 'بررسی به‌روزرسانی');
+    const paintUpdate = () => {
+      const st = U.state();
+      clear(upState);
+      upState.append(h('div', {}, h('b', {}, 'نسخه‌ی نصب‌شده: ' + faNum(st.installed) + (st.code ? ' (' + faNum(st.code) + ')' : ''))));
+      if (st.newer) {
+        upState.append(h('div', { class: 'update-new' }, '🎉 نسخه‌ی ' + faNum(st.latest.version) + ' آماده‌ست'));
+        upBtn.textContent = U.isAndroid() ? '⬇️ دانلود و نصب به‌روزرسانی' : '⬆️ به‌روزرسانی همین حالا';
+      } else if (st.latest) {
+        upState.append(h('div', { class: 'muted small' }, 'لینگولب به‌روز است ✅'));
+        upBtn.textContent = 'بررسی دوباره';
+      } else if (st.error) {
+        upState.append(h('div', { class: 'muted small' }, 'برای بررسی به‌روزرسانی به اینترنت وصل شو.'));
+      }
+    };
+    paintUpdate();
+    upBtn.addEventListener('click', () => {
+      if (updateAvailable()) { updateAction(); return; }
+      upBtn.disabled = true;
+      upBtn.textContent = 'در حال بررسی…';
+      U.check().then(() => { upBtn.disabled = false; paintUpdate(); });
+    });
+    view.append(h('section', { class: 'card update-card' }, h('h3', {}, '🔄 به‌روزرسانی'),
+      h('p', { class: 'muted small' }, 'لینگولب خودش نسخه‌ی جدید را چک می‌کند و همین‌جا نشان می‌دهد.'),
+      upState,
+      h('div', { class: 'update-progress' }, h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: { width: '0%' } }))),
+      h('div', { class: 'update-actions' }, upBtn),
+      h('p', { class: 'muted small' }, U.isAndroid() ? 'در نسخه‌ی اندروید، فایل APK دانلود و پنجره‌ی نصب گوشی باز می‌شود. پیشرفتت هم دست‌نخورده می‌مونه.' : 'در نسخه‌ی وب، نسخه‌ی جدید از روی هاست گرفته و خودکار فعال می‌شود.')));
     view.append(h('p', { class: 'muted small center-text' }, 'لینگولب نسخه ' + faNum(LL.VERSION) + ' · بدون اینترنت هم کار می‌کنه'));
   };
 

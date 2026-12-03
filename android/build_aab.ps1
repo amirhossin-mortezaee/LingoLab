@@ -1,4 +1,4 @@
-# Builds LingoLab.aab (Android App Bundle) for Google Play, without Gradle.
+﻿# Builds LingoLab.aab (Android App Bundle) for Google Play, without Gradle.
 # Output: ..\dist\LingoLab.aab
 #
 # Requirements: JDK 17, Android SDK (build-tools + platform) and
@@ -13,8 +13,8 @@ $sdk   = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCA
 $bt    = (Get-ChildItem (Join-Path $sdk 'build-tools') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $plat  = (Get-ChildItem (Join-Path $sdk 'platforms') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $androidJar = Join-Path $plat 'android.jar'
-$verCode = 10407
-$verName = '1.4.7'
+$verCode = 10408
+$verName = '1.4.8'
 $minSdk  = 23
 $targetSdk = 36
 

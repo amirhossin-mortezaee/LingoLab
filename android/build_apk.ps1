@@ -1,4 +1,4 @@
-# Builds LingoLab.apk without Gradle, using only the Android SDK build tools + JDK.
+﻿# Builds LingoLab.apk without Gradle, using only the Android SDK build tools + JDK.
 # Output: ..\dist\LingoLab.apk
 $ErrorActionPreference = 'Stop'
 
@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy assets failed: $LASTEXITCODE" }
 New-Item -ItemType Directory -Force "$stage\build\classes", "$stage\build\dex" | Out-Null
 & "$btDir\aapt2.exe" compile --dir "$stage\res" -o "$stage\build\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
-& "$btDir\aapt2.exe" link -o "$stage\build\app-unsigned.apk" -I $androidJar --manifest "$stage\AndroidManifest.xml" -R "$stage\build\res.zip" --min-sdk-version 23 --target-sdk-version 36 --version-code 10407 --version-name 1.4.7
+& "$btDir\aapt2.exe" link -o "$stage\build\app-unsigned.apk" -I $androidJar --manifest "$stage\AndroidManifest.xml" -R "$stage\build\res.zip" --min-sdk-version 23 --target-sdk-version 36 --version-code 10408 --version-name 1.4.8
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 # 4. Java -> dex.

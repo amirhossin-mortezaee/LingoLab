@@ -600,6 +600,25 @@ input[type="range"] { width: 140px; accent-color: var(--primary); }
 .sync-qr{background:#fff;border:1px solid var(--border);border-radius:10px;padding:6px;line-height:0}
 .sync-qr img{display:block;width:112px;height:112px;image-rendering:pixelated}
 .sync-qr-hint{font-size:12px;color:var(--muted);max-width:220px;line-height:1.8}
+
+/* ── update banner ── */
+.update-strip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-s); background: linear-gradient(135deg, var(--primary-soft), var(--bg2)); border: 1.5px solid var(--primary); }
+.update-strip-ico { font-size: 22px; line-height: 1; }
+.update-strip-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.45; }
+.update-strip-main b { font-size: 14px; }
+.update-strip .btn { padding: 8px 12px; min-height: 38px; font-size: 13px; white-space: nowrap; }
+.update-strip .icon-btn { width: 34px; height: 34px; border-radius: 10px; background: transparent; color: var(--muted); font-size: 15px; }
+.update-new { color: var(--primary); font-weight: 700; }
+.update-state { gap: 2px; }
+.update-progress { margin: 10px 0 0; }
+.update-progress .bar { height: 8px; }
+.update-progress { display: none; }
+body.updating .update-progress { display: block; }
+
+.update-card { overflow-wrap: anywhere; }
+.update-card .update-state { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.update-card .update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.update-card .update-actions .btn { flex: 1; min-width: 180px; }
 </style>
 </head>
 <body>
@@ -794,7 +813,7 @@ window.LL_CLIP = function (key) { return window.LL_CLIPS[key] || ('assets/audio/
       return {
         v: 1,
         created: new Date().toISOString(),
-        settings: { rate: 0.9, voice: '', teacher: 'f', fin: false, theme: 'auto', dailyMin: 30, autoPlay: true, osk: 'auto', sfx: true, startStage: 'a1', autoPass: true, passScore: 90 },
+        settings: { rate: 0.9, voice: '', teacher: 'f', fin: false, theme: 'auto', dailyMin: 30, autoPlay: true, osk: 'auto', sfx: true, startStage: 'a1', autoPass: true, passScore: 90, skipUpdate: '' },
         xp: 0,
         xpSkill: { reading: 0, writing: 0, listening: 0, speaking: 0 },
         xpDay: {},
@@ -1118,7 +1137,8 @@ window.LL_CLIP = function (key) { return window.LL_CLIPS[key] || ('assets/audio/
     lessonsOf(unitId) { const u = this.unit[unitId]; return u ? u.all.slice() : []; },
     lessonsOfStage(stageId) { return this.order.filter((id) => this.lesson[id].stage === stageId); }
   });
-  LL.VERSION = '1.4.7';
+  LL.VERSION = '1.4.8';
+  LL.VERSION_CODE = 10408;
 
   /* ───────── router ───────── */
   const Router = (LL.Router = {
@@ -4252,8 +4272,70 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   };
 
+  /* ───────── update banner ───────── */
+  /** True when a newer release was found and the user has not pushed it away. */
+  function updateAvailable() {
+    const U = LL.Update;
+    if (!U) return false;
+    const st = U.state();
+    if (!st.newer) return false;
+    return LL.Store.s.settings.skipUpdate !== (st.latest && st.latest.version);
+  }
+
+  /** The one shared action used by the banner, the settings card and the home strip. */
+  function updateAction() {
+    const U = LL.Update;
+    if (U.isAndroid()) return U.start();
+    if (location.protocol === 'file:') { U.start(); return true; }
+    UI.toast('در حال گرفتن نسخه‌ی جدید…');
+    U.reload();
+    return true;
+  }
+
+  /** Fills the strip host. Safe to call again whenever the update state changes. */
+  function renderStrip() {
+    const host = document.getElementById('update-host');
+    if (!host) return;
+    clear(host);
+    if (!updateAvailable()) return;
+    const st = LL.Update.state();
+    const v = (st.latest && st.latest.version) || '';
+    const tap = h('button', { class: 'btn primary', type: 'button' }, '⬆️ به‌روزرسانی');
+    tap.addEventListener('click', updateAction);
+    const close = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'بعداً' }, '✕');
+    close.addEventListener('click', () => { LL.Store.s.settings.skipUpdate = v; LL.Store.save(); clear(host); });
+    host.append(h('div', { class: 'update-strip' },
+      h('span', { class: 'update-strip-ico' }, '🎉'),
+      h('div', { class: 'update-strip-main' }, h('b', {}, 'نسخه‌ی ' + faNum(v) + ' آماده‌ست'), h('span', { class: 'muted small' }, 'همین حالا به‌روزرسانی کن')),
+      tap, close));
+  }
+  document.addEventListener('ll-update', renderStrip);
+
+  function updateStrip(view) {
+    const host = h('div', { id: 'update-host' });
+    view.append(host);
+    renderStrip();
+  }
+  LL.updateAvailable = updateAvailable;
+  LL.updateAction = updateAction;
+  LL.renderUpdate = renderStrip;
+
+  window.__updateReady = function (version) {
+    if (LL.Update) LL.Update.finished();
+    UI.toast('✅ نسخه‌ی ' + faNum(version || '') + ' دانلود شد؛ پنجره‌ی نصب باز می‌شود');
+  };
+  window.__updateFailed = function (msg) {
+    if (LL.Update) LL.Update.finished();
+    if (msg) UI.toast(msg, 'err', 5000);
+  };
+  window.__updateProgress = function (pct) {
+    const bar = document.querySelector('.update-progress .bar-fill');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
+  };
+
   /* ───────── home ───────── */
   P.home = (view) => {
+    updateStrip(view);
     const s = S(), St = LL.Store;
     const activeId = Object.keys(s.active)[0];
     const active = activeId ? D().lesson[activeId] : null;
@@ -4741,6 +4823,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       row('خروجی گرفتن', h('button', { class: 'btn ghost', type: 'button', onclick: exportBackup }, '⬇️ ذخیره‌ی فایل پشتیبان'), window.AndroidBackup ? 'در اندروید محل ذخیره را خودت انتخاب می‌کنی (مثلاً Downloads).' : ''),
       row('بازیابی', h('div', { class: 'col' }, h('button', { class: 'btn ghost', type: 'button', onclick: pickBackup }, '⬆️ انتخاب فایل پشتیبان'), file), 'پیشرفت فعلی با فایل پشتیبان جایگزین می‌شه.'),
       row('شروع از نو', h('button', { class: 'btn danger', type: 'button', onclick: () => UI.modal({ title: 'همه‌چیز پاک بشه؟', body: h('p', {}, 'همه‌ی پیشرفت، امتیاز و کلمه‌های مرور پاک می‌شن و برنمی‌گردن.'), actions: [{ label: 'نه، بی‌خیال' }, { label: 'پاک کن', kind: 'danger', onClick: () => { LL.Store.reset(); LL.Router.go('home'); LL.Router.run(); } }] }) }, '🗑️ پاک کردن همه‌ی پیشرفت'))));
+    /* update */
+    const U = LL.Update;
+    const upState = h('div', { class: 'col update-state' });
+    const upBtn = h('button', { class: 'btn primary', type: 'button' }, 'بررسی به‌روزرسانی');
+    const paintUpdate = () => {
+      const st = U.state();
+      clear(upState);
+      upState.append(h('div', {}, h('b', {}, 'نسخه‌ی نصب‌شده: ' + faNum(st.installed) + (st.code ? ' (' + faNum(st.code) + ')' : ''))));
+      if (st.newer) {
+        upState.append(h('div', { class: 'update-new' }, '🎉 نسخه‌ی ' + faNum(st.latest.version) + ' آماده‌ست'));
+        upBtn.textContent = U.isAndroid() ? '⬇️ دانلود و نصب به‌روزرسانی' : '⬆️ به‌روزرسانی همین حالا';
+      } else if (st.latest) {
+        upState.append(h('div', { class: 'muted small' }, 'لینگولب به‌روز است ✅'));
+        upBtn.textContent = 'بررسی دوباره';
+      } else if (st.error) {
+        upState.append(h('div', { class: 'muted small' }, 'برای بررسی به‌روزرسانی به اینترنت وصل شو.'));
+      }
+    };
+    paintUpdate();
+    upBtn.addEventListener('click', () => {
+      if (updateAvailable()) { updateAction(); return; }
+      upBtn.disabled = true;
+      upBtn.textContent = 'در حال بررسی…';
+      U.check().then(() => { upBtn.disabled = false; paintUpdate(); });
+    });
+    view.append(h('section', { class: 'card update-card' }, h('h3', {}, '🔄 به‌روزرسانی'),
+      h('p', { class: 'muted small' }, 'لینگولب خودش نسخه‌ی جدید را چک می‌کند و همین‌جا نشان می‌دهد.'),
+      upState,
+      h('div', { class: 'update-progress' }, h('div', { class: 'bar' }, h('div', { class: 'bar-fill', style: { width: '0%' } }))),
+      h('div', { class: 'update-actions' }, upBtn),
+      h('p', { class: 'muted small' }, U.isAndroid() ? 'در نسخه‌ی اندروید، فایل APK دانلود و پنجره‌ی نصب گوشی باز می‌شود. پیشرفتت هم دست‌نخورده می‌مونه.' : 'در نسخه‌ی وب، نسخه‌ی جدید از روی هاست گرفته و خودکار فعال می‌شود.')));
     view.append(h('p', { class: 'muted small center-text' }, 'لینگولب نسخه ' + faNum(LL.VERSION) + ' · بدون اینترنت هم کار می‌کنه'));
   };
 
@@ -9939,6 +10052,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       console.warn('[LingoLab] content problems:', LL.Data.errors);
       LL.UI.toast('چند درس مشکل ساختاری داره — جزئیات در کنسول مرورگر', 'err', 6000);
     }
+    if (LL.Update) LL.Update.init();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }

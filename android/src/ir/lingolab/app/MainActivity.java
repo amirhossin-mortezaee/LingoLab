@@ -2,6 +2,7 @@ package ir.lingolab.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -38,6 +39,7 @@ import java.net.DatagramSocket;
 import android.net.wifi.WifiManager;
 import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -56,6 +58,7 @@ public class MainActivity extends Activity {
 
     private static final int REQ_BACKUP_SAVE = 501;
     private static final int REQ_BACKUP_OPEN = 502;
+    private static final int REQ_INSTALL_PACKAGE = 503;
     private static final int SYNC_UDP_PORT = 8139;
     private volatile String backupJson = "";
     private String backupName = "lingolab-backup.json";
@@ -130,6 +133,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new SttBridge(), "AndroidSTT");
         web.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
         web.addJavascriptInterface(new SyncBridge(), "AndroidSync");
+        web.addJavascriptInterface(new UpdateBridge(this), "AndroidUpdate");
 
         // Android 15+ draws the window edge-to-edge. A FrameLayout wrapper is needed because
         // WebView does not reliably offset its rendered page by its own padding.
@@ -475,6 +479,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_INSTALL_PACKAGE) {
+            // Coming back from the installer: either the app replaced itself (process restarts)
+            // or the learner cancelled — refresh the remote state so the banner can reappear.
+            // (an empty message leaves the UI untouched)
+            return;
+        }
         if (requestCode == REQ_BACKUP_SAVE) {
             if (resultCode != RESULT_OK || data == null || data.getData() == null) {
                 emitBackupSaved(false, "cancel");
@@ -544,6 +554,72 @@ public class MainActivity extends Activity {
         if (body.length() > 4 * 1024 * 1024) body = "";
         final String js = "window.__backupPicked(" + ok + "," + JSONObject.quote(body) + ","
                 + JSONObject.quote(message == null ? "" : message) + ")";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) {
+                    try { web.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+                }
+            }
+        });
+    }
+
+    /* ───────── in-app update ───────── */
+
+    /**
+     * Opens the system installer for the downloaded APK. The FileProvider URI is needed
+     * on Android 7+; the manifest declares the provider and a matching res/xml paths file.
+     */
+    boolean installApk(File apk) {
+        try {
+            Uri uri = ApkProvider.uri();
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            grantUriPermission("com.android.packageinstaller", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            grantUriPermission("com.google.android.packageinstaller", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(intent, REQ_INSTALL_PACKAGE);
+            return true;
+        } catch (Throwable t) {
+            // Some ROMs need the "install unknown apps" permission first; open settings
+            // for this app so the learner can switch it on and tap the button again.
+            try {
+                Intent s = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(s);
+            } catch (Throwable ignored) { }
+            emitUpdateFailed("برای نصب، اجازه‌ی «نصب برنامه‌های ناشناس» را برای لینگولب روشن کن.");
+            return false;
+        }
+    }
+
+    void emitUpdateProgress(int pct) {
+        final String js = "window.__updateProgress && window.__updateProgress(" + pct + ")";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) {
+                    try { web.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+                }
+            }
+        });
+    }
+
+    void emitUpdateReady(String version) {
+        final String js = "window.__updateReady && window.__updateReady(" + JSONObject.quote(version == null ? "" : version) + ")";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) {
+                    try { web.evaluateJavascript(js, null); } catch (Throwable ignored) { }
+                }
+            }
+        });
+    }
+
+    void emitUpdateFailed(String message) {
+        final String js = "window.__updateFailed && window.__updateFailed(" + JSONObject.quote(message == null ? "" : message) + ")";
         runOnUiThread(new Runnable() {
             @Override
             public void run() {

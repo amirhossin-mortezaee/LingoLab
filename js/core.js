@@ -181,7 +181,7 @@
       return {
         v: 1,
         created: new Date().toISOString(),
-        settings: { rate: 0.9, voice: '', teacher: 'f', fin: false, theme: 'auto', dailyMin: 30, autoPlay: true, osk: 'auto', sfx: true, startStage: 'a1', autoPass: true, passScore: 90 },
+        settings: { rate: 0.9, voice: '', teacher: 'f', fin: false, theme: 'auto', dailyMin: 30, autoPlay: true, osk: 'auto', sfx: true, startStage: 'a1', autoPass: true, passScore: 90, skipUpdate: '' },
         xp: 0,
         xpSkill: { reading: 0, writing: 0, listening: 0, speaking: 0 },
         xpDay: {},
@@ -505,7 +505,8 @@
     lessonsOf(unitId) { const u = this.unit[unitId]; return u ? u.all.slice() : []; },
     lessonsOfStage(stageId) { return this.order.filter((id) => this.lesson[id].stage === stageId); }
   });
-  LL.VERSION = '1.4.7';
+  LL.VERSION = '1.4.8';
+  LL.VERSION_CODE = 10408;
 
   /* ───────── router ───────── */
   const Router = (LL.Router = {

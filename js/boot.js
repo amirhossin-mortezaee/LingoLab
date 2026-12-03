@@ -96,6 +96,7 @@
       console.warn('[LingoLab] content problems:', LL.Data.errors);
       LL.UI.toast('چند درس مشکل ساختاری داره — جزئیات در کنسول مرورگر', 'err', 6000);
     }
+    if (LL.Update) LL.Update.init();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
