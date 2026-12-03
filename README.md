@@ -9,7 +9,12 @@
 - **اندروید:** فایل `dist/LingoLab.apk` را از [Releases](https://github.com/amirhossin-mortezaee/LingoLab/releases) نصب کن.
 - **تک‌فایل آفلاین:** `dist/lingolab-offline.html` را باز کن یا برای کسی بفرست.
 
-## تازه در ۱.۴.۶
+## تازه در ۱.۴.۷
+
+- **رفع رفتن نوار بالا زیر نوار وضعیت/نوچ:** محتوا حالا با پدینگ واقعیِ سیستم‌بارها جابه‌جا می‌شود (قبلاً پدینگ روی WebView اثر نمی‌کرد).
+- نسخه‌ی اندروید `1.4.7` (versionCode 10407).
+
+## نسخه ۱.۴.۶
 
 - **سازگاری کامل با Google Play:** `targetSdkVersion` به ۳۶ (اندروید ۱۶) ارتقا پیدا کرد.
 - **خروجی AAB:** فایل `dist/LingoLab.aab` برای آپلود در Play Console ساخته می‌شود (`android/build_aab.ps1`).

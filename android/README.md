@@ -58,4 +58,4 @@
 
 - package: ir.lingolab.app
 - minSdk 23 (اندروید ۶)، targetSdk 36 (اندروید ۱۶)
-- نسخه: 1.4.6 (versionCode 10406)
+- نسخه: 1.4.7 (versionCode 10407)

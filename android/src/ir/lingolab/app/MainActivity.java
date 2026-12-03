@@ -17,6 +17,7 @@ import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -43,6 +44,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private FrameLayout root;
     private AssetServer server;
     private TextToSpeech tts;
     private boolean ttsReady;
@@ -129,7 +131,12 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
         web.addJavascriptInterface(new SyncBridge(), "AndroidSync");
 
-        setContentView(web);
+        // Android 15+ draws the window edge-to-edge. A FrameLayout wrapper is needed because
+        // WebView does not reliably offset its rendered page by its own padding.
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
         applyEdgeToEdge();
         colorSystemBars();
 
@@ -139,6 +146,15 @@ public class MainActivity extends Activity {
         initTts();
         if (Build.VERSION.SDK_INT >= 23 && !hasMic()) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // Re-apply insets when coming back (rotation, split screen, nav mode change).
+        if (hasFocus && root != null) {
+            root.requestApplyInsets();
         }
     }
 
@@ -155,9 +171,10 @@ public class MainActivity extends Activity {
     private void applyEdgeToEdge() {
         final int bg = Color.parseColor(isDark() ? "#12141C" : "#F4F1EA");
         web.setBackgroundColor(bg);
+        root.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
         if (Build.VERSION.SDK_INT >= 21) {
-            web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
                 @Override
                 public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
                     int top, bottom, left, right;
@@ -178,7 +195,14 @@ public class MainActivity extends Activity {
                     return insets;
                 }
             });
-            web.requestApplyInsets();
+            root.requestApplyInsets();
+            // Insets are dispatched after the first layout; ask again once attached.
+            root.post(new Runnable() {
+                @Override
+                public void run() {
+                    root.requestApplyInsets();
+                }
+            });
         }
     }
 
