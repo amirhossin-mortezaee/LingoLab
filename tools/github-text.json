@@ -3,6 +3,10 @@
   "description": "آموزش تعاملی انگلیسی از A1 تا C2 و آیلتس — وب‌اپ آفلاین + اپ اندروید",
   "homepage": "https://amirhossin-mortezaee.github.io/LingoLab/",
   "releases": {
+    "v1.4.7": {
+      "name": "لینگولب ۱.۴.۷ — رفع رفتن نوار بالا زیر نوار وضعیت",
+      "body": "## تازه‌ها\n- **رفع مشکل رفتن نوار بالا زیر نوار وضعیت/نوچ:** محتوای اپ حالا با پدینگ واقعی سیستم‌بارها پایین می‌آید.\n- پشتیبانی از edge-to-edge اندروید ۱۵/۱۶ کامل شد (بالا و پایین).\n\n## فایل‌ها\n- LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10407).\n- LingoLab.aab — آپلود در Google Play Console.\n- lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین."
+    },
     "v1.4.6": {
       "name": "لینگولب ۱.۴.۶ — سازگار با Google Play",
       "body": "## تازه‌ها\n- targetSdkVersion به ۳۶ (اندروید ۱۶) ارتقا یافت — الزام جدید Google Play.\n- پشتیبانی از edge-to-edge اندروید ۱۵/۱۶ (محتوا زیر نوار وضعیت نمی‌رود).\n- خروجی AAB امضاشده برای آپلود در Play Console.\n- حذف فایل‌های اضافی (.git و …) از داخل APK.\n\n## فایل‌ها\n- LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10406).\n- LingoLab.aab — آپلود در Google Play Console.\n- lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین."
