@@ -289,15 +289,16 @@
       this.resultScreen(
         h('div', { class: 'result-hero' }, h('div', { class: 'result-emoji', text: stars === 3 ? '🏆' : stars === 2 ? '🌟' : '🌱' }),
           h('h2', { text: stars === 3 ? 'عالی بود!' : 'درس تمام شد!' }), st,
-          h('p', { class: 'result-xp' }, '+' + faNum(sum.xp + bonus), LL.icon('bolt', 18), ' امتیاز')),
+          h('p', { class: 'result-xp' }, h('span', { class: 'xp-n', dataset: { count: sum.xp + bonus } }, '+' + faNum(sum.xp + bonus)), LL.icon('bolt', 18), ' امتیاز')),
         this.skillBreakdown(sum.bySkill),
         h('div', { class: 'result-facts' },
-          h('div', {}, h('b', {}, faNum(sum.pct) + '٪'), h('span', {}, 'دقت')),
+          h('div', {}, h('b', { class: 'pct-n', dataset: { count: sum.pct } }, faNum(sum.pct) + '٪'), h('span', {}, 'دقت')),
           h('div', {}, h('b', {}, faNum(l.vocabIds.length)), h('span', {}, 'کلمه‌ی جدید')),
           h('div', {}, h('b', {}, faNum(sum.wrong)), h('span', {}, 'اشتباه که مرور شد'))),
         h('div', { class: 'result-actions' },
           nextId ? h('button', { class: 'btn primary big', type: 'button', onclick: () => this.start(nextId) }, 'درس بعدی', LL.icon('arrowL', 20)) : null,
           h('button', { class: 'btn ghost', type: 'button', onclick: () => this.exit() }, 'برگشت به فهرست')));
+      LL.Motion && this.animateResult();
     },
 
     finishExam(sum) {
@@ -335,9 +336,22 @@
         h('div', { class: 'result-hero' }, h('div', { class: 'result-emoji', text: pass ? '🎉' : '💪' }),
           h('h2', { text: pass ? 'قبول شدی!' : 'هنوز آماده نیستی' }),
           h('p', { class: 'result-sub' }, pass ? (s.examType === 'unit' ? 'این واحد رو بلدی — درس‌هاش «انجام‌شده» علامت خوردن.' : 'نمره‌ی این مرحله ثبت شد.') : 'به ' + faNum(PASS) + '٪ نیاز داری؛ ' + faNum(sum.pct) + '٪ گرفتی. یه کم تمرین و دوباره امتحان بده.'),
-          h('p', { class: 'result-xp' }, '+' + faNum(sum.xp), LL.icon('bolt', 18), ' امتیاز')),
+          h('p', { class: 'result-xp' }, h('span', { class: 'xp-n', dataset: { count: sum.xp } }, '+' + faNum(sum.xp)), LL.icon('bolt', 18), ' امتیاز')),
         this.skillBreakdown(sum.bySkill), list,
         h('div', { class: 'result-actions' }, retry, h('button', { class: 'btn ghost', type: 'button', onclick: () => this.exit() }, 'برگشت به مسیر')));
+      LL.Motion && this.animateResult();
+    },
+
+    /** Counts the result numbers up once the screen is in the DOM. */
+    animateResult() {
+      const root = this.body.querySelector('.result');
+      if (!root || !LL.Motion || LL.Motion.calm()) return;
+      setTimeout(() => {
+        const xp = root.querySelector('.xp-n');
+        if (xp) LL.Motion.count(xp, Number(xp.dataset.count), { dur: 800, prefix: '+' });
+        const pct = root.querySelector('.pct-n');
+        if (pct) LL.Motion.count(pct, Number(pct.dataset.count), { dur: 900, suffix: '٪' });
+      }, 260);
     },
 
     exit() { LL.Router.go(this.from === 'lesson' ? 'path' : this.from); },

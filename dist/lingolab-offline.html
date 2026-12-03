@@ -68,6 +68,7 @@ p { margin: 6px 0; }
 .stat.streak.hot .icon { color: #ff7a45; }
 .stat .icon:nth-child(1) { color: #b9bccf; }
 .stat:not(.streak):not(.lvl) .icon { color: #f5b400; }
+.stat-n { display: inline-block; font-variant-numeric: tabular-nums; }
 @media (max-width: 380px) { .stat.lvl { display: none; } }
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg2); border-top: 1px solid var(--border); max-width: 760px; margin: 0 auto; }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); text-decoration: none; font-size: 12px; position: relative; }
@@ -623,6 +624,110 @@ body.updating .update-progress { display: block; }
 .update-strip-bar { height: 5px; margin-top: 6px; display: none; }
 body.updating .update-strip-bar { display: block; }
 .update-strip-bar.done .bar-fill { background: var(--good); }
+
+/* ───────── motion skin ─────────
+   Shared polish only: entrances, presses, small glows. Kept last so it can
+   override base transitions, and the reduced-motion rule above still wins. */
+:root { --ease-out: cubic-bezier(.22, .8, .24, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* every page fades its sections up in a short stagger (the lesson screen is
+   excluded — it animates each step on its own) */
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }
+body:not(.focus) .view > :not(.lesson) { animation: pageIn .45s var(--ease-out) backwards; }
+body:not(.focus) .view > :nth-child(2) { animation-delay: .05s; }
+body:not(.focus) .view > :nth-child(3) { animation-delay: .1s; }
+body:not(.focus) .view > :nth-child(4) { animation-delay: .15s; }
+body:not(.focus) .view > :nth-child(5) { animation-delay: .2s; }
+body:not(.focus) .view > :nth-child(n+6) { animation-delay: .24s; }
+
+/* hero: slowly drifting light, a floating orb and a shine across the CTA */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: -60%; z-index: -1; background: conic-gradient(from 90deg, transparent 0 28%, rgba(255, 255, 255, .16) 42%, transparent 56% 100%); animation: heroSwirl 18s linear infinite; }
+.hero::after { content: ''; position: absolute; z-index: -1; top: -70px; inset-inline-start: -50px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 70%); animation: heroFloat 8s ease-in-out infinite; }
+@keyframes heroSwirl { to { transform: rotate(360deg); } }
+@keyframes heroFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(22px, 16px, 0) scale(1.18); } }
+.hero .btn.primary { position: relative; overflow: hidden; }
+.hero .btn.primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(108, 92, 231, .18) 50%, transparent 65%); transform: translateX(-130%); animation: ctaShine 5s ease-in-out 1.4s infinite; }
+@keyframes ctaShine { 0%, 65% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+
+/* goal ring: the stroke eases in from empty (the offset itself is set in pages.js) */
+.ring-fg { transition: stroke-dashoffset .9s var(--ease-out); }
+
+/* taps: a soft ripple on the controls people press most */
+.btn, .pill-btn, .icon-btn, .chip, .opt { position: relative; overflow: hidden; }
+.chip, .icon-btn, .pill-btn { transition: transform .12s var(--ease-out), background .15s, border-color .15s; }
+.chip:active, .icon-btn:active, .pill-btn:active { transform: scale(.95); }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; pointer-events: none; transform: scale(.15); animation: rippleOut .6s ease-out forwards; }
+@keyframes rippleOut { to { transform: scale(1); opacity: 0; } }
+
+/* bottom tabs: the active icon rides a soft pill and springs when selected */
+.tab::before { content: ''; position: absolute; top: 6px; width: 48px; height: 28px; border-radius: 999px; background: var(--primary-soft); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .25s var(--ease-spring); }
+.tab.on::before { opacity: 1; transform: none; }
+.tab .icon { position: relative; z-index: 1; }
+.tab.on .icon { animation: tabPop .4s var(--ease-spring); }
+@keyframes tabPop { 40% { transform: scale(1.18) translateY(-1px); } }
+
+/* top bar: logo drifts, XP chip bumps when it grows, streak flame flickers */
+.brand-logo { background-size: 200% 200%; animation: brandDrift 9s ease-in-out infinite; }
+@keyframes brandDrift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.stat.bump { animation: statBump .45s var(--ease-spring); }
+@keyframes statBump { 35% { transform: scale(1.12); } 70% { transform: scale(.98); } }
+.stat.streak.hot .icon { animation: flameFlick 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes flameFlick { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-4deg); } 65% { transform: scale(.97) rotate(3deg); } }
+
+/* home: stat tiles lift, icons idle-bob gently, arrow cards lean in */
+.stat-box { transition: transform .2s var(--ease-out), border-color .2s, box-shadow .2s; }
+.stat-box:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); box-shadow: var(--shadow); }
+.stat-box .stat-ico { display: inline-block; animation: iconBob 4s ease-in-out infinite; }
+.stat-box:nth-child(2) .stat-ico { animation-delay: .5s; }
+.stat-box:nth-child(3) .stat-ico { animation-delay: 1s; }
+.stat-box:nth-child(4) .stat-ico { animation-delay: 1.5s; }
+@keyframes iconBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.link-card { transition: border-color .2s, transform .2s var(--ease-out), box-shadow .2s; }
+.link-card:active { transform: scale(.99); }
+.link-card .link-ico { display: inline-block; transition: transform .25s var(--ease-spring); }
+.link-card:hover .link-ico { transform: rotate(-8deg) scale(1.12); }
+.link-card > .icon { transition: transform .2s var(--ease-out); }
+.link-card:hover > .icon { transform: translateX(-4px); }
+
+/* path & dictionary */
+.level-row { transition: border-color .2s, background .2s, transform .2s var(--ease-out); }
+.level-row:hover { transform: translateX(-3px); border-color: var(--primary); }
+.level-badge { transition: transform .25s var(--ease-spring); }
+.level-row:hover .level-badge { transform: scale(1.12); }
+.vocab-emoji { display: inline-block; transition: transform .25s var(--ease-spring); }
+.vocab-card:hover .vocab-emoji, .vocab-card.playing .vocab-emoji { transform: scale(1.1) rotate(-6deg); }
+.speak { transition: transform .12s var(--ease-out), background .2s, color .2s; }
+.speak:active { transform: scale(.9); }
+.heat-cell { transition: transform .15s var(--ease-spring); }
+.heat-cell:hover { transform: scale(1.25); }
+
+/* dialogs and notices */
+.modal { transition: transform .3s var(--ease-spring); }
+.modal-backdrop { background: rgba(20, 22, 40, .6); }
+.toast { transition: transform .3s var(--ease-spring), opacity .2s; }
+.badge-toast .badge-toast-icon { display: inline-block; }
+.badge-toast.in .badge-toast-icon { animation: badgePop .55s var(--ease-spring); }
+@keyframes badgePop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
+
+/* bars keep a slow sheen and grow smoothly when the value changes */
+.bar-fill { position: relative; overflow: hidden; transition: width .75s var(--ease-out); }
+.bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); transform: translateX(-100%); animation: barSheen 3s ease-in-out infinite; }
+@keyframes barSheen { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+
+/* lesson feedback */
+.opt.correct, .blank.correct, .answer-input.correct { animation: correctPop .3s var(--ease-spring); }
+@keyframes correctPop { 40% { transform: scale(1.03); } }
+.empty-icon { animation: iconBob 4s ease-in-out infinite; }
+
+/* results: stars land one by one, facts rise, the score counts up (js) */
+.result-hero .stars .icon { animation: starPop .5s var(--ease-spring) backwards; }
+.result-hero .stars .icon:nth-child(2) { animation-delay: .14s; }
+.result-hero .stars .icon:nth-child(3) { animation-delay: .28s; }
+@keyframes starPop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+.result-facts > div { animation: pageIn .45s var(--ease-out) backwards; }
+.result-facts > div:nth-child(2) { animation-delay: .07s; }
+.result-facts > div:nth-child(3) { animation-delay: .14s; }
 </style>
 </head>
 <body>
@@ -668,7 +773,11 @@ window.LL_CLIP = function (key) { return window.LL_CLIPS[key] || ('assets/audio/
         else if (k === 'text') e.textContent = v;
         else if (k === 'dir') e.dir = v;
         else if (k === 'dataset') Object.assign(e.dataset, v);
-        else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+        else if (k === 'style' && typeof v === 'object') {
+          // custom properties (--c and friends) must go through setProperty;
+          // assigning them on the style object silently does nothing.
+          for (const p in v) { if (p.indexOf('--') === 0) e.style.setProperty(p, v[p]); else e.style[p] = v[p]; }
+        }
         else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2).toLowerCase(), v);
         else if (v === true) e.setAttribute(k, '');
         else e.setAttribute(k, String(v));
@@ -1141,8 +1250,8 @@ window.LL_CLIP = function (key) { return window.LL_CLIPS[key] || ('assets/audio/
     lessonsOf(unitId) { const u = this.unit[unitId]; return u ? u.all.slice() : []; },
     lessonsOfStage(stageId) { return this.order.filter((id) => this.lesson[id].stage === stageId); }
   });
-  LL.VERSION = '1.4.8';
-  LL.VERSION_CODE = 10408;
+  LL.VERSION = '1.4.9';
+  LL.VERSION_CODE = 10409;
 
   /* ───────── router ───────── */
   const Router = (LL.Router = {
@@ -2570,9 +2679,61 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return h('span', { class: 'icon', html: `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>` });
   }
 
+  /* ── motion helpers ──
+     Everything here is decorative: if the user asks for reduced motion we skip it
+     entirely and let the CSS print the final state. */
+  const Motion = (LL.Motion = {
+    calm() {
+      try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    },
+    /** Counts an element's text from 0 to `to`, keeping the Persian digits. */
+    count(el, to, o) {
+      o = o || {};
+      to = Number(to) || 0;
+      if (!el) return;
+      const dur = o.dur || 700;
+      if (this.calm() || dur < 120 || !to) { el.textContent = (o.prefix || '') + faNum(to) + (o.suffix || ''); return; }
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (o.prefix || '') + faNum(Math.round(to * eased)) + (o.suffix || '');
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = (o.prefix || '') + faNum(0) + (o.suffix || '');
+      requestAnimationFrame(tick);
+    },
+    /** Animates an SVG ring from empty to its authored dashoffset. */
+    ring(circle, dash, offset) {
+      if (!circle) return;
+      circle.setAttribute('stroke-dashoffset', dash);
+      if (this.calm()) { circle.setAttribute('stroke-dashoffset', offset); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => circle.setAttribute('stroke-dashoffset', offset)));
+    },
+    /** Expands a short circle from the pointer on buttons (installed once). */
+    ripples() {
+      if (this._ripple) return;
+      this._ripple = true;
+      document.addEventListener('pointerdown', (e) => {
+        if (this.calm() || e.button) return;
+        const el = e.target.closest && e.target.closest('.btn, .pill-btn, .icon-btn, .chip');
+        if (!el || el.disabled) return;
+        const r = el.getBoundingClientRect();
+        const size = Math.max(r.width, r.height) * 1.2;
+        const s = h('span', {
+          class: 'ripple',
+          style: { width: size + 'px', height: size + 'px', left: (e.clientX - r.left - size / 2) + 'px', top: (e.clientY - r.top - size / 2) + 'px' }
+        });
+        el.append(s);
+        setTimeout(() => s.remove(), 620);
+      }, { passive: true });
+    }
+  });
+
   const UI = (LL.UI = {
     viewEl: null, topEl: null, tabEl: null,
     mount() {
+      Motion.ripples();
       const app = document.getElementById('app');
       clear(app);
       this.viewEl = h('main', { class: 'view', id: 'view' });
@@ -2602,7 +2763,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     },
     setTab(name) {
       document.body.classList.toggle('focus', name === 'lesson');
-      for (const a of this.tabEl.querySelectorAll('.tab')) a.classList.toggle('on', a.dataset.tab === name);
+      for (const a of this.tabEl.querySelectorAll('.tab')) {
+        const on = a.dataset.tab === name;
+        if (on && !a.classList.contains('on') && !Motion.calm()) {
+          // restart the pop so switching tabs always feels acknowledged
+          const ic = a.querySelector('.icon');
+          if (ic) { ic.style.animation = 'none'; void ic.offsetWidth; ic.style.animation = ''; }
+        }
+        a.classList.toggle('on', on);
+      }
       this.refreshTop();
     },
     applyTheme() {
@@ -2614,12 +2783,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     refreshTop() {
       if (!this.topEl || !LL.Store.s) return;
       const s = LL.Store.s, lv = LL.levelOf(s.xp);
+      const prevXP = Number(this.topEl.dataset.xp || s.xp);
       clear(this.topEl).append(
         h('span', { class: 'stat streak' + (s.streak.cur > 0 ? ' hot' : ''), title: 'زنجیره‌ی روزها' }, icon('flame', 18), faNum(s.streak.cur)),
-        h('span', { class: 'stat', title: 'امتیاز' }, icon('bolt', 18), faNum(s.xp)),
+        h('span', { class: 'stat xp', title: 'امتیاز' }, icon('bolt', 18), h('span', { class: 'stat-n' }, faNum(s.xp))),
         h('span', { class: 'stat lvl', title: lv.title }, 'سطح ' + faNum(lv.level)));
+      this.topEl.dataset.xp = s.xp;
+      if (s.xp > prevXP && !Motion.calm()) {
+        // count the total up and give the chip a springy nudge
+        const chip = this.topEl.querySelector('.stat.xp'), n = chip && chip.querySelector('.stat-n');
+        if (chip) { chip.classList.add('bump'); setTimeout(() => chip.classList.remove('bump'), 500); }
+        Motion.count(n, s.xp, { dur: 520 });
+      }
       const due = this.tabEl && this.tabEl.querySelector('[data-badge="review"]');
-      if (due) { const n = LL.SRS.due().length; due.textContent = n ? faNum(n) : ''; due.classList.toggle('show', n > 0); }
+      if (due) { const k = LL.SRS.due().length; due.textContent = k ? faNum(k) : ''; due.classList.toggle('show', k > 0); }
     },
     inLesson(on) { document.body.classList.toggle('focus', !!on); },
 
@@ -2656,6 +2833,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return close;
     },
     confetti() {
+      if (Motion.calm()) return;
       const colors = ['#6c5ce7', '#00cec9', '#fdcb6e', '#e17055', '#00b894', '#0984e3', '#e84393'];
       const box = h('div', { class: 'confetti' });
       for (let i = 0; i < 60; i++) {
@@ -2694,7 +2872,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     progress() {
       const fill = h('div', { class: 'bar-fill' });
       const el = h('div', { class: 'bar' }, fill);
-      return { el, set(f) { fill.style.width = Math.round(LL.clamp(f, 0, 1) * 100) + '%'; } };
+      // fill from empty on the first paint, so progress reads as movement not a snap
+      if (!LL.Motion || !LL.Motion.calm()) {
+        fill.style.width = '0%';
+        setTimeout(() => { if (fill.isConnected) fill.style.width = el.dataset.w || '0%'; }, 40);
+      }
+      return { el, set(f) { const w = Math.round(LL.clamp(f, 0, 1) * 100) + '%'; el.dataset.w = w; fill.style.width = w; } };
     },
     skillTag(skill) {
       const m = LL.SKILL_META[skill];
@@ -4097,15 +4280,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       this.resultScreen(
         h('div', { class: 'result-hero' }, h('div', { class: 'result-emoji', text: stars === 3 ? '🏆' : stars === 2 ? '🌟' : '🌱' }),
           h('h2', { text: stars === 3 ? 'عالی بود!' : 'درس تمام شد!' }), st,
-          h('p', { class: 'result-xp' }, '+' + faNum(sum.xp + bonus), LL.icon('bolt', 18), ' امتیاز')),
+          h('p', { class: 'result-xp' }, h('span', { class: 'xp-n', dataset: { count: sum.xp + bonus } }, '+' + faNum(sum.xp + bonus)), LL.icon('bolt', 18), ' امتیاز')),
         this.skillBreakdown(sum.bySkill),
         h('div', { class: 'result-facts' },
-          h('div', {}, h('b', {}, faNum(sum.pct) + '٪'), h('span', {}, 'دقت')),
+          h('div', {}, h('b', { class: 'pct-n', dataset: { count: sum.pct } }, faNum(sum.pct) + '٪'), h('span', {}, 'دقت')),
           h('div', {}, h('b', {}, faNum(l.vocabIds.length)), h('span', {}, 'کلمه‌ی جدید')),
           h('div', {}, h('b', {}, faNum(sum.wrong)), h('span', {}, 'اشتباه که مرور شد'))),
         h('div', { class: 'result-actions' },
           nextId ? h('button', { class: 'btn primary big', type: 'button', onclick: () => this.start(nextId) }, 'درس بعدی', LL.icon('arrowL', 20)) : null,
           h('button', { class: 'btn ghost', type: 'button', onclick: () => this.exit() }, 'برگشت به فهرست')));
+      LL.Motion && this.animateResult();
     },
 
     finishExam(sum) {
@@ -4143,9 +4327,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         h('div', { class: 'result-hero' }, h('div', { class: 'result-emoji', text: pass ? '🎉' : '💪' }),
           h('h2', { text: pass ? 'قبول شدی!' : 'هنوز آماده نیستی' }),
           h('p', { class: 'result-sub' }, pass ? (s.examType === 'unit' ? 'این واحد رو بلدی — درس‌هاش «انجام‌شده» علامت خوردن.' : 'نمره‌ی این مرحله ثبت شد.') : 'به ' + faNum(PASS) + '٪ نیاز داری؛ ' + faNum(sum.pct) + '٪ گرفتی. یه کم تمرین و دوباره امتحان بده.'),
-          h('p', { class: 'result-xp' }, '+' + faNum(sum.xp), LL.icon('bolt', 18), ' امتیاز')),
+          h('p', { class: 'result-xp' }, h('span', { class: 'xp-n', dataset: { count: sum.xp } }, '+' + faNum(sum.xp)), LL.icon('bolt', 18), ' امتیاز')),
         this.skillBreakdown(sum.bySkill), list,
         h('div', { class: 'result-actions' }, retry, h('button', { class: 'btn ghost', type: 'button', onclick: () => this.exit() }, 'برگشت به مسیر')));
+      LL.Motion && this.animateResult();
+    },
+
+    /** Counts the result numbers up once the screen is in the DOM. */
+    animateResult() {
+      const root = this.body.querySelector('.result');
+      if (!root || !LL.Motion || LL.Motion.calm()) return;
+      setTimeout(() => {
+        const xp = root.querySelector('.xp-n');
+        if (xp) LL.Motion.count(xp, Number(xp.dataset.count), { dur: 800, prefix: '+' });
+        const pct = root.querySelector('.pct-n');
+        if (pct) LL.Motion.count(pct, Number(pct.dataset.count), { dur: 900, suffix: '٪' });
+      }, 260);
     },
 
     exit() { LL.Router.go(this.from === 'lesson' ? 'path' : this.from); },
@@ -4217,8 +4414,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   function goalRing(cur, goal) {
     const p = Math.min(1, cur / Math.max(1, goal)), r = 34, c = 2 * Math.PI * r;
+    const fg = h('circle', { cx: 40, cy: 40, r, class: 'ring-fg', 'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': c.toFixed(1) });
+    // draw the ring on entry instead of snapping straight to the value
+    setTimeout(() => LL.Motion && LL.Motion.ring(fg, c.toFixed(1), (c * (1 - p)).toFixed(1)), 60);
     return h('div', { class: 'ring', title: 'هدف امروز' },
-      h('svg', { viewBox: '0 0 80 80', width: '76', height: '76' }, h('circle', { cx: 40, cy: 40, r, class: 'ring-bg' }), h('circle', { cx: 40, cy: 40, r, class: 'ring-fg', 'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': (c * (1 - p)).toFixed(1) })),
+      h('svg', { viewBox: '0 0 80 80', width: '76', height: '76' }, h('circle', { cx: 40, cy: 40, r, class: 'ring-bg' }), fg),
       h('div', { class: 'ring-label' }, h('b', {}, faNum(Math.round(p * 100)) + '٪')));
   }
   function lessonRow(l, from) {
@@ -4364,10 +4564,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         goalRing(St.xpToday(), St.goalXP())),
       h('section', { class: 'goal-line' }, h('span', {}, 'هدف امروز: ', h('b', {}, faNum(St.xpToday()) + ' / ' + faNum(St.goalXP()) + ' امتیاز')), bar.el),
       h('section', { class: 'stat-grid' },
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🔥'), h('b', {}, faNum(s.streak.cur)), h('span', {}, 'روز زنجیره')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '⚡'), h('b', {}, faNum(s.xp)), h('span', {}, 'کل امتیاز')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '📚'), h('b', {}, faNum(Object.keys(s.srs).length)), h('span', {}, 'کلمه')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🏅'), h('b', {}, faNum(s.streak.best)), h('span', {}, 'رکورد زنجیره'))),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🔥'), h('b', { dataset: { count: s.streak.cur } }, faNum(s.streak.cur)), h('span', {}, 'روز زنجیره')),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '⚡'), h('b', { dataset: { count: s.xp } }, faNum(s.xp)), h('span', {}, 'کل امتیاز')),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '📚'), h('b', { dataset: { count: Object.keys(s.srs).length } }, faNum(Object.keys(s.srs).length)), h('span', {}, 'کلمه')),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🏅'), h('b', { dataset: { count: s.streak.best } }, faNum(s.streak.best)), h('span', {}, 'رکورد زنجیره'))),
       h('section', { class: 'card' }, h('h3', {}, 'چهار مهارت'), LL.SKILLS.map((k) => {
         const m = LL.SKILL_META[k], b = UI.progress();
         b.set(s.xpSkill[k] / skillMax);
@@ -4379,6 +4579,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         h('a', { class: 'card link-card', href: '#/review' }, h('span', { class: 'link-ico' }, '🔁'), h('div', { class: 'link-main' }, h('b', {}, 'مرور لغت‌ها'), h('span', { class: 'muted' }, due ? faNum(due) + ' کلمه سرِ موعد' : 'همه چی سرِ موعد')), due ? h('span', { class: 'badge-n' }, faNum(due)) : null),
         h('a', { class: 'card link-card', href: '#/lab' }, h('span', { class: 'link-ico' }, '🧪'), h('div', { class: 'link-main' }, h('b', {}, 'آزمایشگاه'), h('span', { class: 'muted' }, 'تمرین آزاد چهار مهارت')))),
       h('a', { class: 'card link-card', href: '#/path' }, h('span', { class: 'link-ico' }, '🗺️'), h('div', { class: 'link-main' }, h('b', {}, 'مسیر یادگیری'), h('span', { class: 'muted' }, faNum(St.doneCount()) + ' از ' + faNum(D().order.length) + ' درس تمام شده'))));
+    // count the four tiles up on first paint
+    if (LL.Motion) view.querySelectorAll('.stat-box b[data-count]').forEach((el, i) => {
+      setTimeout(() => LL.Motion.count(el, Number(el.dataset.count), { dur: 620 }), 120 + i * 70);
+    });
   };
 
   /* ───────── path ───────── */
@@ -4598,10 +4802,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     view.append(pageHead('📊', 'آمار من', 'قدم‌هات در یک نگاه.'));
     view.append(h('section', { class: 'card level-card' }, h('div', {}, h('div', { class: 'muted' }, 'سطح ' + faNum(lv.level)), h('h2', {}, lv.title)), h('div', { class: 'level-bar' }, h('div', { class: 'muted small' }, faNum(s.xp) + ' امتیاز · تا سطح بعد ' + faNum(Math.max(0, lv.need - lv.into)) + ' امتیاز مونده'), bar.el)));
     view.append(h('section', { class: 'stat-grid' },
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(St.doneCount())), h('span', {}, 'درس از ' + faNum(D().order.length))),
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(c.total)), h('span', {}, 'کلمه')),
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(c.mastered)), h('span', {}, 'کلمه‌ی استاد شده')),
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(s.counters.reviews || 0)), h('span', {}, 'مرور'))));
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: St.doneCount() } }, faNum(St.doneCount())), h('span', {}, 'درس از ' + faNum(D().order.length))),
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: c.total } }, faNum(c.total)), h('span', {}, 'کلمه')),
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: c.mastered } }, faNum(c.mastered)), h('span', {}, 'کلمه‌ی استاد شده')),
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: s.counters.reviews || 0 } }, faNum(s.counters.reviews || 0)), h('span', {}, 'مرور'))));
+    if (LL.Motion) view.querySelectorAll('.stat-box b[data-count]').forEach((el, i) => {
+      setTimeout(() => LL.Motion.count(el, Number(el.dataset.count), { dur: 620 }), 120 + i * 70);
+    });
     view.append(h('section', { class: 'card' }, h('h3', {}, 'مهارت‌ها'), LL.SKILLS.map((k) => {
       const m = LL.SKILL_META[k], b = UI.progress(), mx = Math.max(1, ...LL.SKILLS.map((x) => s.xpSkill[x]));
       b.set(s.xpSkill[k] / mx);

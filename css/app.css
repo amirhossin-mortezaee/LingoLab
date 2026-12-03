@@ -54,6 +54,7 @@ p { margin: 6px 0; }
 .stat.streak.hot .icon { color: #ff7a45; }
 .stat .icon:nth-child(1) { color: #b9bccf; }
 .stat:not(.streak):not(.lvl) .icon { color: #f5b400; }
+.stat-n { display: inline-block; font-variant-numeric: tabular-nums; }
 @media (max-width: 380px) { .stat.lvl { display: none; } }
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg2); border-top: 1px solid var(--border); max-width: 760px; margin: 0 auto; }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); text-decoration: none; font-size: 12px; position: relative; }
@@ -609,3 +610,107 @@ body.updating .update-progress { display: block; }
 .update-strip-bar { height: 5px; margin-top: 6px; display: none; }
 body.updating .update-strip-bar { display: block; }
 .update-strip-bar.done .bar-fill { background: var(--good); }
+
+/* ───────── motion skin ─────────
+   Shared polish only: entrances, presses, small glows. Kept last so it can
+   override base transitions, and the reduced-motion rule above still wins. */
+:root { --ease-out: cubic-bezier(.22, .8, .24, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* every page fades its sections up in a short stagger (the lesson screen is
+   excluded — it animates each step on its own) */
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }
+body:not(.focus) .view > :not(.lesson) { animation: pageIn .45s var(--ease-out) backwards; }
+body:not(.focus) .view > :nth-child(2) { animation-delay: .05s; }
+body:not(.focus) .view > :nth-child(3) { animation-delay: .1s; }
+body:not(.focus) .view > :nth-child(4) { animation-delay: .15s; }
+body:not(.focus) .view > :nth-child(5) { animation-delay: .2s; }
+body:not(.focus) .view > :nth-child(n+6) { animation-delay: .24s; }
+
+/* hero: slowly drifting light, a floating orb and a shine across the CTA */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: -60%; z-index: -1; background: conic-gradient(from 90deg, transparent 0 28%, rgba(255, 255, 255, .16) 42%, transparent 56% 100%); animation: heroSwirl 18s linear infinite; }
+.hero::after { content: ''; position: absolute; z-index: -1; top: -70px; inset-inline-start: -50px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 70%); animation: heroFloat 8s ease-in-out infinite; }
+@keyframes heroSwirl { to { transform: rotate(360deg); } }
+@keyframes heroFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(22px, 16px, 0) scale(1.18); } }
+.hero .btn.primary { position: relative; overflow: hidden; }
+.hero .btn.primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(108, 92, 231, .18) 50%, transparent 65%); transform: translateX(-130%); animation: ctaShine 5s ease-in-out 1.4s infinite; }
+@keyframes ctaShine { 0%, 65% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+
+/* goal ring: the stroke eases in from empty (the offset itself is set in pages.js) */
+.ring-fg { transition: stroke-dashoffset .9s var(--ease-out); }
+
+/* taps: a soft ripple on the controls people press most */
+.btn, .pill-btn, .icon-btn, .chip, .opt { position: relative; overflow: hidden; }
+.chip, .icon-btn, .pill-btn { transition: transform .12s var(--ease-out), background .15s, border-color .15s; }
+.chip:active, .icon-btn:active, .pill-btn:active { transform: scale(.95); }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .18; pointer-events: none; transform: scale(.15); animation: rippleOut .6s ease-out forwards; }
+@keyframes rippleOut { to { transform: scale(1); opacity: 0; } }
+
+/* bottom tabs: the active icon rides a soft pill and springs when selected */
+.tab::before { content: ''; position: absolute; top: 6px; width: 48px; height: 28px; border-radius: 999px; background: var(--primary-soft); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .25s var(--ease-spring); }
+.tab.on::before { opacity: 1; transform: none; }
+.tab .icon { position: relative; z-index: 1; }
+.tab.on .icon { animation: tabPop .4s var(--ease-spring); }
+@keyframes tabPop { 40% { transform: scale(1.18) translateY(-1px); } }
+
+/* top bar: logo drifts, XP chip bumps when it grows, streak flame flickers */
+.brand-logo { background-size: 200% 200%; animation: brandDrift 9s ease-in-out infinite; }
+@keyframes brandDrift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.stat.bump { animation: statBump .45s var(--ease-spring); }
+@keyframes statBump { 35% { transform: scale(1.12); } 70% { transform: scale(.98); } }
+.stat.streak.hot .icon { animation: flameFlick 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes flameFlick { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.06) rotate(-4deg); } 65% { transform: scale(.97) rotate(3deg); } }
+
+/* home: stat tiles lift, icons idle-bob gently, arrow cards lean in */
+.stat-box { transition: transform .2s var(--ease-out), border-color .2s, box-shadow .2s; }
+.stat-box:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); box-shadow: var(--shadow); }
+.stat-box .stat-ico { display: inline-block; animation: iconBob 4s ease-in-out infinite; }
+.stat-box:nth-child(2) .stat-ico { animation-delay: .5s; }
+.stat-box:nth-child(3) .stat-ico { animation-delay: 1s; }
+.stat-box:nth-child(4) .stat-ico { animation-delay: 1.5s; }
+@keyframes iconBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.link-card { transition: border-color .2s, transform .2s var(--ease-out), box-shadow .2s; }
+.link-card:active { transform: scale(.99); }
+.link-card .link-ico { display: inline-block; transition: transform .25s var(--ease-spring); }
+.link-card:hover .link-ico { transform: rotate(-8deg) scale(1.12); }
+.link-card > .icon { transition: transform .2s var(--ease-out); }
+.link-card:hover > .icon { transform: translateX(-4px); }
+
+/* path & dictionary */
+.level-row { transition: border-color .2s, background .2s, transform .2s var(--ease-out); }
+.level-row:hover { transform: translateX(-3px); border-color: var(--primary); }
+.level-badge { transition: transform .25s var(--ease-spring); }
+.level-row:hover .level-badge { transform: scale(1.12); }
+.vocab-emoji { display: inline-block; transition: transform .25s var(--ease-spring); }
+.vocab-card:hover .vocab-emoji, .vocab-card.playing .vocab-emoji { transform: scale(1.1) rotate(-6deg); }
+.speak { transition: transform .12s var(--ease-out), background .2s, color .2s; }
+.speak:active { transform: scale(.9); }
+.heat-cell { transition: transform .15s var(--ease-spring); }
+.heat-cell:hover { transform: scale(1.25); }
+
+/* dialogs and notices */
+.modal { transition: transform .3s var(--ease-spring); }
+.modal-backdrop { background: rgba(20, 22, 40, .6); }
+.toast { transition: transform .3s var(--ease-spring), opacity .2s; }
+.badge-toast .badge-toast-icon { display: inline-block; }
+.badge-toast.in .badge-toast-icon { animation: badgePop .55s var(--ease-spring); }
+@keyframes badgePop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
+
+/* bars keep a slow sheen and grow smoothly when the value changes */
+.bar-fill { position: relative; overflow: hidden; transition: width .75s var(--ease-out); }
+.bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); transform: translateX(-100%); animation: barSheen 3s ease-in-out infinite; }
+@keyframes barSheen { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+
+/* lesson feedback */
+.opt.correct, .blank.correct, .answer-input.correct { animation: correctPop .3s var(--ease-spring); }
+@keyframes correctPop { 40% { transform: scale(1.03); } }
+.empty-icon { animation: iconBob 4s ease-in-out infinite; }
+
+/* results: stars land one by one, facts rise, the score counts up (js) */
+.result-hero .stars .icon { animation: starPop .5s var(--ease-spring) backwards; }
+.result-hero .stars .icon:nth-child(2) { animation-delay: .14s; }
+.result-hero .stars .icon:nth-child(3) { animation-delay: .28s; }
+@keyframes starPop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+.result-facts > div { animation: pageIn .45s var(--ease-out) backwards; }
+.result-facts > div:nth-child(2) { animation-delay: .07s; }
+.result-facts > div:nth-child(3) { animation-delay: .14s; }

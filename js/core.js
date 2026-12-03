@@ -32,7 +32,11 @@
         else if (k === 'text') e.textContent = v;
         else if (k === 'dir') e.dir = v;
         else if (k === 'dataset') Object.assign(e.dataset, v);
-        else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+        else if (k === 'style' && typeof v === 'object') {
+          // custom properties (--c and friends) must go through setProperty;
+          // assigning them on the style object silently does nothing.
+          for (const p in v) { if (p.indexOf('--') === 0) e.style.setProperty(p, v[p]); else e.style[p] = v[p]; }
+        }
         else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2).toLowerCase(), v);
         else if (v === true) e.setAttribute(k, '');
         else e.setAttribute(k, String(v));
@@ -505,8 +509,8 @@
     lessonsOf(unitId) { const u = this.unit[unitId]; return u ? u.all.slice() : []; },
     lessonsOfStage(stageId) { return this.order.filter((id) => this.lesson[id].stage === stageId); }
   });
-  LL.VERSION = '1.4.8';
-  LL.VERSION_CODE = 10408;
+  LL.VERSION = '1.4.9';
+  LL.VERSION_CODE = 10409;
 
   /* ───────── router ───────── */
   const Router = (LL.Router = {

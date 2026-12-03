@@ -30,9 +30,61 @@
     return h('span', { class: 'icon', html: `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>` });
   }
 
+  /* ── motion helpers ──
+     Everything here is decorative: if the user asks for reduced motion we skip it
+     entirely and let the CSS print the final state. */
+  const Motion = (LL.Motion = {
+    calm() {
+      try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    },
+    /** Counts an element's text from 0 to `to`, keeping the Persian digits. */
+    count(el, to, o) {
+      o = o || {};
+      to = Number(to) || 0;
+      if (!el) return;
+      const dur = o.dur || 700;
+      if (this.calm() || dur < 120 || !to) { el.textContent = (o.prefix || '') + faNum(to) + (o.suffix || ''); return; }
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (o.prefix || '') + faNum(Math.round(to * eased)) + (o.suffix || '');
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = (o.prefix || '') + faNum(0) + (o.suffix || '');
+      requestAnimationFrame(tick);
+    },
+    /** Animates an SVG ring from empty to its authored dashoffset. */
+    ring(circle, dash, offset) {
+      if (!circle) return;
+      circle.setAttribute('stroke-dashoffset', dash);
+      if (this.calm()) { circle.setAttribute('stroke-dashoffset', offset); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => circle.setAttribute('stroke-dashoffset', offset)));
+    },
+    /** Expands a short circle from the pointer on buttons (installed once). */
+    ripples() {
+      if (this._ripple) return;
+      this._ripple = true;
+      document.addEventListener('pointerdown', (e) => {
+        if (this.calm() || e.button) return;
+        const el = e.target.closest && e.target.closest('.btn, .pill-btn, .icon-btn, .chip');
+        if (!el || el.disabled) return;
+        const r = el.getBoundingClientRect();
+        const size = Math.max(r.width, r.height) * 1.2;
+        const s = h('span', {
+          class: 'ripple',
+          style: { width: size + 'px', height: size + 'px', left: (e.clientX - r.left - size / 2) + 'px', top: (e.clientY - r.top - size / 2) + 'px' }
+        });
+        el.append(s);
+        setTimeout(() => s.remove(), 620);
+      }, { passive: true });
+    }
+  });
+
   const UI = (LL.UI = {
     viewEl: null, topEl: null, tabEl: null,
     mount() {
+      Motion.ripples();
       const app = document.getElementById('app');
       clear(app);
       this.viewEl = h('main', { class: 'view', id: 'view' });
@@ -62,7 +114,15 @@
     },
     setTab(name) {
       document.body.classList.toggle('focus', name === 'lesson');
-      for (const a of this.tabEl.querySelectorAll('.tab')) a.classList.toggle('on', a.dataset.tab === name);
+      for (const a of this.tabEl.querySelectorAll('.tab')) {
+        const on = a.dataset.tab === name;
+        if (on && !a.classList.contains('on') && !Motion.calm()) {
+          // restart the pop so switching tabs always feels acknowledged
+          const ic = a.querySelector('.icon');
+          if (ic) { ic.style.animation = 'none'; void ic.offsetWidth; ic.style.animation = ''; }
+        }
+        a.classList.toggle('on', on);
+      }
       this.refreshTop();
     },
     applyTheme() {
@@ -74,12 +134,20 @@
     refreshTop() {
       if (!this.topEl || !LL.Store.s) return;
       const s = LL.Store.s, lv = LL.levelOf(s.xp);
+      const prevXP = Number(this.topEl.dataset.xp || s.xp);
       clear(this.topEl).append(
         h('span', { class: 'stat streak' + (s.streak.cur > 0 ? ' hot' : ''), title: 'زنجیره‌ی روزها' }, icon('flame', 18), faNum(s.streak.cur)),
-        h('span', { class: 'stat', title: 'امتیاز' }, icon('bolt', 18), faNum(s.xp)),
+        h('span', { class: 'stat xp', title: 'امتیاز' }, icon('bolt', 18), h('span', { class: 'stat-n' }, faNum(s.xp))),
         h('span', { class: 'stat lvl', title: lv.title }, 'سطح ' + faNum(lv.level)));
+      this.topEl.dataset.xp = s.xp;
+      if (s.xp > prevXP && !Motion.calm()) {
+        // count the total up and give the chip a springy nudge
+        const chip = this.topEl.querySelector('.stat.xp'), n = chip && chip.querySelector('.stat-n');
+        if (chip) { chip.classList.add('bump'); setTimeout(() => chip.classList.remove('bump'), 500); }
+        Motion.count(n, s.xp, { dur: 520 });
+      }
       const due = this.tabEl && this.tabEl.querySelector('[data-badge="review"]');
-      if (due) { const n = LL.SRS.due().length; due.textContent = n ? faNum(n) : ''; due.classList.toggle('show', n > 0); }
+      if (due) { const k = LL.SRS.due().length; due.textContent = k ? faNum(k) : ''; due.classList.toggle('show', k > 0); }
     },
     inLesson(on) { document.body.classList.toggle('focus', !!on); },
 
@@ -116,6 +184,7 @@
       return close;
     },
     confetti() {
+      if (Motion.calm()) return;
       const colors = ['#6c5ce7', '#00cec9', '#fdcb6e', '#e17055', '#00b894', '#0984e3', '#e84393'];
       const box = h('div', { class: 'confetti' });
       for (let i = 0; i < 60; i++) {
@@ -154,7 +223,12 @@
     progress() {
       const fill = h('div', { class: 'bar-fill' });
       const el = h('div', { class: 'bar' }, fill);
-      return { el, set(f) { fill.style.width = Math.round(LL.clamp(f, 0, 1) * 100) + '%'; } };
+      // fill from empty on the first paint, so progress reads as movement not a snap
+      if (!LL.Motion || !LL.Motion.calm()) {
+        fill.style.width = '0%';
+        setTimeout(() => { if (fill.isConnected) fill.style.width = el.dataset.w || '0%'; }, 40);
+      }
+      return { el, set(f) { const w = Math.round(LL.clamp(f, 0, 1) * 100) + '%'; el.dataset.w = w; fill.style.width = w; } };
     },
     skillTag(skill) {
       const m = LL.SKILL_META[skill];

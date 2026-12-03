@@ -1,13 +1,13 @@
 {
-  "version": "1.4.8",
-  "code": 10408,
-  "notes": "تازه‌ها\n• **به‌روزرسانی داخل برنامه:** لینگولب خودش نسخه‌ی جدید را چک می‌کند و پایین هدر یک نوار «نسخه‌ی جدید آماده‌ست» نشان می‌دهد.\n• با زدن دکمه، فایل APK دانلود می‌شود و پنجره‌ی نصب خودِ اندروید باز می‌شود؛ پیشرفت و تنظیمات دست‌نخورده می‌ماند.\n• در نسخه‌ی وب/PWA هم دکمه‌ی به‌روزرسانی، نسخه‌ی تازه را فعال و صفحه را بازآوری می‌کند.\n• بخش «به‌روزرسانی» در تنظیمات: نسخه‌ی نصب‌شده، بررسی دستی و نوار",
+  "version": "1.4.9",
+  "code": 10409,
+  "notes": "تازه‌ها\n• حرکت و جان تازه در خانه، مسیر، درس و صفحه‌ی نتیجه: شمارش امتیاز، هاله‌ی متحرک هیرو، حلقه‌ی هدف و ریپل روی دکمه‌ها\n\nفایل‌ها\n• LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10409).\n• LingoLab.aab — آپلود در Google Play Console.\n• lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین.",
   "released": "2026-12-03",
   "page": "https://amirhossin-mortezaee.github.io/LingoLab/",
-  "offline": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.4.8/lingolab-offline.html",
+  "offline": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.4.9/lingolab-offline.html",
   "android": {
-    "code": 10408,
-    "apk": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.4.8/LingoLab.apk",
-    "url": "https://github.com/amirhossin-mortezaee/LingoLab/releases/tag/v1.4.8"
+    "code": 10409,
+    "apk": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.4.9/LingoLab.apk",
+    "url": "https://github.com/amirhossin-mortezaee/LingoLab/releases/tag/v1.4.9"
   }
 }

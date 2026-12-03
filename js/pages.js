@@ -45,8 +45,11 @@
   }
   function goalRing(cur, goal) {
     const p = Math.min(1, cur / Math.max(1, goal)), r = 34, c = 2 * Math.PI * r;
+    const fg = h('circle', { cx: 40, cy: 40, r, class: 'ring-fg', 'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': c.toFixed(1) });
+    // draw the ring on entry instead of snapping straight to the value
+    setTimeout(() => LL.Motion && LL.Motion.ring(fg, c.toFixed(1), (c * (1 - p)).toFixed(1)), 60);
     return h('div', { class: 'ring', title: 'هدف امروز' },
-      h('svg', { viewBox: '0 0 80 80', width: '76', height: '76' }, h('circle', { cx: 40, cy: 40, r, class: 'ring-bg' }), h('circle', { cx: 40, cy: 40, r, class: 'ring-fg', 'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': (c * (1 - p)).toFixed(1) })),
+      h('svg', { viewBox: '0 0 80 80', width: '76', height: '76' }, h('circle', { cx: 40, cy: 40, r, class: 'ring-bg' }), fg),
       h('div', { class: 'ring-label' }, h('b', {}, faNum(Math.round(p * 100)) + '٪')));
   }
   function lessonRow(l, from) {
@@ -192,10 +195,10 @@
         goalRing(St.xpToday(), St.goalXP())),
       h('section', { class: 'goal-line' }, h('span', {}, 'هدف امروز: ', h('b', {}, faNum(St.xpToday()) + ' / ' + faNum(St.goalXP()) + ' امتیاز')), bar.el),
       h('section', { class: 'stat-grid' },
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🔥'), h('b', {}, faNum(s.streak.cur)), h('span', {}, 'روز زنجیره')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '⚡'), h('b', {}, faNum(s.xp)), h('span', {}, 'کل امتیاز')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '📚'), h('b', {}, faNum(Object.keys(s.srs).length)), h('span', {}, 'کلمه')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🏅'), h('b', {}, faNum(s.streak.best)), h('span', {}, 'رکورد زنجیره'))),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🔥'), h('b', { dataset: { count: s.streak.cur } }, faNum(s.streak.cur)), h('span', {}, 'روز زنجیره')),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '⚡'), h('b', { dataset: { count: s.xp } }, faNum(s.xp)), h('span', {}, 'کل امتیاز')),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '📚'), h('b', { dataset: { count: Object.keys(s.srs).length } }, faNum(Object.keys(s.srs).length)), h('span', {}, 'کلمه')),
+        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🏅'), h('b', { dataset: { count: s.streak.best } }, faNum(s.streak.best)), h('span', {}, 'رکورد زنجیره'))),
       h('section', { class: 'card' }, h('h3', {}, 'چهار مهارت'), LL.SKILLS.map((k) => {
         const m = LL.SKILL_META[k], b = UI.progress();
         b.set(s.xpSkill[k] / skillMax);
@@ -207,6 +210,10 @@
         h('a', { class: 'card link-card', href: '#/review' }, h('span', { class: 'link-ico' }, '🔁'), h('div', { class: 'link-main' }, h('b', {}, 'مرور لغت‌ها'), h('span', { class: 'muted' }, due ? faNum(due) + ' کلمه سرِ موعد' : 'همه چی سرِ موعد')), due ? h('span', { class: 'badge-n' }, faNum(due)) : null),
         h('a', { class: 'card link-card', href: '#/lab' }, h('span', { class: 'link-ico' }, '🧪'), h('div', { class: 'link-main' }, h('b', {}, 'آزمایشگاه'), h('span', { class: 'muted' }, 'تمرین آزاد چهار مهارت')))),
       h('a', { class: 'card link-card', href: '#/path' }, h('span', { class: 'link-ico' }, '🗺️'), h('div', { class: 'link-main' }, h('b', {}, 'مسیر یادگیری'), h('span', { class: 'muted' }, faNum(St.doneCount()) + ' از ' + faNum(D().order.length) + ' درس تمام شده'))));
+    // count the four tiles up on first paint
+    if (LL.Motion) view.querySelectorAll('.stat-box b[data-count]').forEach((el, i) => {
+      setTimeout(() => LL.Motion.count(el, Number(el.dataset.count), { dur: 620 }), 120 + i * 70);
+    });
   };
 
   /* ───────── path ───────── */
@@ -426,10 +433,13 @@
     view.append(pageHead('📊', 'آمار من', 'قدم‌هات در یک نگاه.'));
     view.append(h('section', { class: 'card level-card' }, h('div', {}, h('div', { class: 'muted' }, 'سطح ' + faNum(lv.level)), h('h2', {}, lv.title)), h('div', { class: 'level-bar' }, h('div', { class: 'muted small' }, faNum(s.xp) + ' امتیاز · تا سطح بعد ' + faNum(Math.max(0, lv.need - lv.into)) + ' امتیاز مونده'), bar.el)));
     view.append(h('section', { class: 'stat-grid' },
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(St.doneCount())), h('span', {}, 'درس از ' + faNum(D().order.length))),
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(c.total)), h('span', {}, 'کلمه')),
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(c.mastered)), h('span', {}, 'کلمه‌ی استاد شده')),
-      h('div', { class: 'stat-box' }, h('b', {}, faNum(s.counters.reviews || 0)), h('span', {}, 'مرور'))));
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: St.doneCount() } }, faNum(St.doneCount())), h('span', {}, 'درس از ' + faNum(D().order.length))),
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: c.total } }, faNum(c.total)), h('span', {}, 'کلمه')),
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: c.mastered } }, faNum(c.mastered)), h('span', {}, 'کلمه‌ی استاد شده')),
+      h('div', { class: 'stat-box' }, h('b', { dataset: { count: s.counters.reviews || 0 } }, faNum(s.counters.reviews || 0)), h('span', {}, 'مرور'))));
+    if (LL.Motion) view.querySelectorAll('.stat-box b[data-count]').forEach((el, i) => {
+      setTimeout(() => LL.Motion.count(el, Number(el.dataset.count), { dur: 620 }), 120 + i * 70);
+    });
     view.append(h('section', { class: 'card' }, h('h3', {}, 'مهارت‌ها'), LL.SKILLS.map((k) => {
       const m = LL.SKILL_META[k], b = UI.progress(), mx = Math.max(1, ...LL.SKILLS.map((x) => s.xpSkill[x]));
       b.set(s.xpSkill[k] / mx);

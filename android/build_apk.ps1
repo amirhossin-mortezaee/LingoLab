@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy assets failed: $LASTEXITCODE" }
 New-Item -ItemType Directory -Force "$stage\build\classes", "$stage\build\dex" | Out-Null
 & "$btDir\aapt2.exe" compile --dir "$stage\res" -o "$stage\build\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
-& "$btDir\aapt2.exe" link -o "$stage\build\app-unsigned.apk" -I $androidJar --manifest "$stage\AndroidManifest.xml" -R "$stage\build\res.zip" --min-sdk-version 23 --target-sdk-version 36 --version-code 10408 --version-name 1.4.8
+& "$btDir\aapt2.exe" link -o "$stage\build\app-unsigned.apk" -I $androidJar --manifest "$stage\AndroidManifest.xml" -R "$stage\build\res.zip" --min-sdk-version 23 --target-sdk-version 36 --version-code 10409 --version-name 1.4.9
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 # 4. Java -> dex.
