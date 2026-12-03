@@ -28,14 +28,14 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy project failed: $LASTEXITCODE" }
 # 2. Stage the web app exactly as it is on disk.
 $www = Join-Path $stage 'assets\www'
 New-Item -ItemType Directory -Force $www | Out-Null
-robocopy $app $www /E /XD (Join-Path $app 'tools') (Join-Path $app 'dist') (Join-Path $app 'android') (Join-Path $app '.zcode') /XF _bot.js _mobile.html *.cmd /NFL /NDL /NJH /NJS | Out-Null
+robocopy $app $www /E /XD (Join-Path $app 'tools') (Join-Path $app 'dist') (Join-Path $app 'android') (Join-Path $app '.zcode') (Join-Path $app '.git') /XF _bot.js _mobile.html *.cmd README.md .gitignore .nojekyll /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy assets failed: $LASTEXITCODE" }
 
 # 3. Resources + manifest.
 New-Item -ItemType Directory -Force "$stage\build\classes", "$stage\build\dex" | Out-Null
 & "$btDir\aapt2.exe" compile --dir "$stage\res" -o "$stage\build\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
-& "$btDir\aapt2.exe" link -o "$stage\build\app-unsigned.apk" -I $androidJar --manifest "$stage\AndroidManifest.xml" -R "$stage\build\res.zip" --min-sdk-version 23 --target-sdk-version 34 --version-code 10405 --version-name 1.4.5
+& "$btDir\aapt2.exe" link -o "$stage\build\app-unsigned.apk" -I $androidJar --manifest "$stage\AndroidManifest.xml" -R "$stage\build\res.zip" --min-sdk-version 23 --target-sdk-version 36 --version-code 10406 --version-name 1.4.6
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
 # 4. Java -> dex.

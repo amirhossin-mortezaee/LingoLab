@@ -505,7 +505,7 @@
     lessonsOf(unitId) { const u = this.unit[unitId]; return u ? u.all.slice() : []; },
     lessonsOfStage(stageId) { return this.order.filter((id) => this.lesson[id].stage === stageId); }
   });
-  LL.VERSION = '1.4.5';
+  LL.VERSION = '1.4.6';
 
   /* ───────── router ───────── */
   const Router = (LL.Router = {

@@ -1,6 +1,6 @@
 /* LingoLab service worker — cache-first for everything, so the site works offline */
 'use strict';
-const CACHE = 'lingolab-v12';
+const CACHE = 'lingolab-v13';
 const CORE = [
   './', './index.html', './manifest.json',
   './css/app.css',

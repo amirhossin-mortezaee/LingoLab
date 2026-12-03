@@ -2,6 +2,7 @@
 .zcode/
 tools/.sync-state.json
 tools/.sync-state.backup.json
+tools/bin/
 
 # signing key — never publish
 android/*.keystore

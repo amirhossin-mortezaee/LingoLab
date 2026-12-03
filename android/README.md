@@ -10,6 +10,14 @@
 
 خروجی: ..\dist\LingoLab.apk
 
+## ساخت AAB برای Google Play
+
+پیش‌نیاز اضافه: فایل `bundletool-all-*.jar` را از [bundletool releases](https://github.com/google/bundletool/releases) دانلود و در `tools/bin/` بگذار.
+
+    powershell -ExecutionPolicy Bypass -File .\build_aab.ps1
+
+خروجی: ..\dist\LingoLab.aab (امضاشده با همان keystore). این فایل را در Play Console آپلود کن.
+
 اسکریپت به‌طور خودکار:
 1. اپ را از پوشه والد در یک مسیر ASCII موقت کپی می‌کند (aapt2 با مسیر فارسی مشکل دارد).
 2. منابع، manifest و Java را کامپایل می‌کند.
@@ -49,5 +57,5 @@
 ## مشخصات
 
 - package: ir.lingolab.app
-- minSdk 23 (اندروید ۶)، targetSdk 34
-- نسخه: 1.4.5 (versionCode 10405)
+- minSdk 23 (اندروید ۶)، targetSdk 36 (اندروید ۱۶)
+- نسخه: 1.4.6 (versionCode 10406)

@@ -15,6 +15,8 @@ import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -128,6 +130,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new SyncBridge(), "AndroidSync");
 
         setContentView(web);
+        applyEdgeToEdge();
         colorSystemBars();
 
         String url = server != null ? server.url() : "file:///android_asset/www/index.html";
@@ -139,12 +142,59 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void colorSystemBars() {
+    private boolean isDark() {
         int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        boolean dark = mode == Configuration.UI_MODE_NIGHT_YES;
+        return mode == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /**
+     * Android 15+ (and mandatorily 16+) draws the window edge-to-edge: the status bar and
+     * navigation bar sit on top of the content. Pad the WebView by the system-bar insets so
+     * the app header and tab bar are never hidden underneath them.
+     */
+    private void applyEdgeToEdge() {
+        final int bg = Color.parseColor(isDark() ? "#12141C" : "#F4F1EA");
+        web.setBackgroundColor(bg);
+        getWindow().getDecorView().setBackgroundColor(bg);
+        if (Build.VERSION.SDK_INT >= 21) {
+            web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                    int top, bottom, left, right;
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        android.graphics.Insets bars = insets.getInsets(
+                                WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                        top = bars.top; bottom = bars.bottom; left = bars.left; right = bars.right;
+                    } else {
+                        top = insets.getSystemWindowInsetTop();
+                        bottom = insets.getSystemWindowInsetBottom();
+                        left = insets.getSystemWindowInsetLeft();
+                        right = insets.getSystemWindowInsetRight();
+                    }
+                    if (v.getPaddingTop() != top || v.getPaddingBottom() != bottom
+                            || v.getPaddingLeft() != left || v.getPaddingRight() != right) {
+                        v.setPadding(left, top, right, bottom);
+                    }
+                    return insets;
+                }
+            });
+            web.requestApplyInsets();
+        }
+    }
+
+    private void colorSystemBars() {
+        boolean dark = isDark();
         int color = Color.parseColor(dark ? "#12141C" : "#F4F1EA");
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(color);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(dark ? 0 : mask, mask);
+            }
+        }
         if (Build.VERSION.SDK_INT >= 23) {
             int flags = getWindow().getDecorView().getSystemUiVisibility();
             if (dark) {
