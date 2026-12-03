@@ -567,10 +567,28 @@ public class MainActivity extends Activity {
     /* ───────── in-app update ───────── */
 
     /**
-     * Opens the system installer for the downloaded APK. The FileProvider URI is needed
-     * on Android 7+; the manifest declares the provider and a matching res/xml paths file.
+     * Opens the system installer for the downloaded APK through ApkProvider
+     * (a content:// URI, required on Android 7+).
      */
     boolean installApk(File apk) {
+        boolean allowed = true;
+        if (Build.VERSION.SDK_INT >= 26) {
+            allowed = getPackageManager().canRequestPackageInstalls();
+        }
+        if (!allowed) {
+            // The learner has to switch this on once; without it the installer silently
+            // refuses the APK even though the download succeeded.
+            try {
+                Intent s = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(s);
+                emitUpdateFailed("برای نصب: گزینه‌ی «اجازه از این منبع» را روشن کن و دکمه‌ی نصب را دوباره بزن.");
+            } catch (Throwable ignored) {
+                emitUpdateFailed("اجازه‌ی نصب برنامه را از تنظیمات گوشی روشن کن.");
+            }
+            return false;
+        }
         try {
             Uri uri = ApkProvider.uri();
             Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -581,15 +599,7 @@ public class MainActivity extends Activity {
             startActivityForResult(intent, REQ_INSTALL_PACKAGE);
             return true;
         } catch (Throwable t) {
-            // Some ROMs need the "install unknown apps" permission first; open settings
-            // for this app so the learner can switch it on and tap the button again.
-            try {
-                Intent s = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + getPackageName()));
-                s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(s);
-            } catch (Throwable ignored) { }
-            emitUpdateFailed("برای نصب، اجازه‌ی «نصب برنامه‌های ناشناس» را برای لینگولب روشن کن.");
+            emitUpdateFailed("پنجره‌ی نصب باز نشد. فایل در پوشه‌ی حافظه ذخیره شده؛ از تنظیمات گوشی نصبش کن.");
             return false;
         }
     }
