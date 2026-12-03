@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راهنمای نصب لینگولب</title>
+<style>
+  :root { --p: #6c5ce7; --soft: #ece9fd; --bg: #f6f6fb; --card: #fff; --text: #1f2340; --muted: #6b6f8d; --line: #e4e6f2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 56px; background: var(--bg); color: var(--text); font-family: Vazirmatn, 'Segoe UI', Tahoma, sans-serif; line-height: 1.9; }
+  main { max-width: 760px; margin: 0 auto; }
+  header { background: linear-gradient(135deg, #6c5ce7, #8e7bff); color: #fff; border-radius: 22px; padding: 26px 22px; margin-bottom: 18px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; opacity: .92; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; margin: 14px 0; }
+  h2 { font-size: 19px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  h3 { font-size: 16px; margin: 16px 0 6px; }
+  p, li { font-size: 15px; }
+  ul, ol { padding-right: 20px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  code { background: var(--soft); color: #4b3fc4; border-radius: 6px; padding: 1px 6px; font-size: 13px; direction: ltr; display: inline-block; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: right; vertical-align: top; }
+  th { background: var(--soft); }
+  .tip { background: #fff8e6; border: 1px solid #f3dfa2; border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+  .pill { display: inline-block; background: var(--soft); color: var(--p); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 13px; }
+  @media print { body { background: #fff; } header { background: #6c5ce7; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>لینگولب — راهنمای نصب و ارسال</h1>
+    <p>اپ آفلاین انگلیسی از A1 تا C2 و بعد پل آیلتس — ۱۵۲ درس، ۷۵۹ واژه و ۱۴۸ کلیپ صوتی</p>
+  </header>
+
+  <section class="card">
+    <h2>📦 چه فایلی داری؟</h2>
+    <table>
+      <tr><th>فایل</th><th>برای چه کسی</th><th>چطور باز می‌شود</th></tr>
+      <tr><td><code>lingolab-offline.html</code></td><td>فرستادن سریع با تلگرام/واتساپ</td><td>همان‌طور بازش کن؛ اینترنت لازم ندارد</td></tr>
+      <tr><td><code>lingolab-pwa.zip</code></td><td>نصب به‌صورت اپ با آیکون</td><td>یک بار روی هاست رایگان گذاشته می‌شود</td></tr>
+      <tr><td><code>LingoLab.apk</code></td><td>نصب مستقیم روی اندروید</td><td>فایل را روی گوشی باز کن و نصب را تأیید کن</td></tr>
+      <tr><td><code>راهنمای-نصب.html</code></td><td>همین راهنما</td><td>با مرورگر باز کن</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>📲 روش ۰ — نصب مستقیم روی اندروید (APK)</h2>
+    <p>فایل <code>LingoLab.apk</code> را به گوشی بفرست و بازش کن. اگر اندروید اجازه‌ی نصب از این منبع را خواست، یک بار اجازه بده. این نسخه کامل آفلاین است و میکروفون و سینک هم دارد.</p>
+  </section>
+
+  <section class="card">
+    <h2>⚡ روش ۱ — سریع‌ترین راه (بدون نصب)</h2>
+    <p>فایل <code>lingolab-offline.html</code> را در تلگرام یا واتساپ برای طرف بفرست. او فقط دانلود می‌کند و با مرورگر گوشی بازش می‌کند.</p>
+    <ul>
+      <li>کل اپ، صداها و فونت‌ها داخل همین یک فایل است؛ اینترنت لازم ندارد.</li>
+      <li>آیکون روی صفحه‌ی گوشی نمی‌سازد و میکروفون در حالت <code>file://</code> ممکن است کار نکند — مرورگرها میکروفون را فقط روی HTTPS یا localhost می‌دهند.</li>
+      <li>مناسب وقتی می‌خواهی «همین حالا» چیزی بفرستی.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>📲 روش ۲ — اپ واقعی با آیکون (پیشنهادی)</h2>
+    <p>برای این‌که طرف بتواند مثل یک اپ نصبش کند، فایل‌ها باید روی یک آدرس <b>HTTPS</b> باشند. رایگان‌ترین راه بدون برنامه‌نویسی:</p>
+
+    <h3>الف) گذاشتن روی Netlify Drop</h3>
+    <ol>
+      <li>فایل <code>lingolab-pwa.zip</code> را از حالت فشرده خارج کن (راست‌کلیک → Extract All).</li>
+      <li>برو به <code>https://app.netlify.com/drop</code></li>
+      <li>پوشه‌ی خارج‌شده (همان که <code>index.html</code> داخلش است) را داخل کادر Drop بکش و رها کن.</li>
+      <li>چند ثانیه بعد لینکی مثل <code>https://quiet-panda-123.netlify.app</code> می‌گیری. برای نگه‌داشتن دائمی، با حساب رایگان وارد شو و سایت را Claim کن.</li>
+      <li>همان لینک را برای طرف بفرست.</li>
+    </ol>
+    <div class="tip">جایگزین‌ها: Cloudflare Pages (Direct Upload) یا Vercel. هر هاست استاتیکِ HTTPS کار می‌کند؛ فقط باید <code>index.html</code> در ریشه باشد.</div>
+
+    <h3>ب) نصب روی گوشی</h3>
+    <p><span class="pill">اندروید</span> لینک را در Chrome باز کن → منوی سه‌نقطه → <b>Install app</b> یا <b>Add to Home screen</b> → تأیید.</p>
+    <p><span class="pill">آیفون</span> لینک را در <b>Safari</b> باز کن (کروم آیفون این گزینه را ندارد) → دکمه‌ی Share → <b>Add to Home Screen</b> → Add.</p>
+    <p>بعد از اولین باز شدن، اپ کامل آفلاین کار می‌کند. برای تمرین حرف زدن، یک بار اجازه‌ی میکروفون را بده.</p>
+
+    <h3>ج) تست روی کامپیوتر خودت</h3>
+    <p>در پوشه‌ی پروژه <code>node tools/serve.js</code> را اجرا کن و <code>http://localhost:8123</code> را باز کن. روی localhost هم دکمه‌ی نصب و میکروفون کار می‌کند.</p>
+  </section>
+
+  <section class="card">
+    <h2>💡 نکته‌های مهم</h2>
+    <ul>
+      <li><b>پیشرفت کجاست؟</b> در حافظه‌ی همان مرورگر/گوشی ذخیره می‌شود. اگر اپ را پاک کنی یا داده‌های سایت را پاک کنی، پیشرفت هم می‌رود.</li>
+      <li><b>سینک لپ‌تاپ و گوشی:</b> هر دو باید در یک وای‌فای باشند. روی لپ‌تاپ فایل <code>لینگولب.cmd</code> را باز کن و پنجره‌اش را نبند. در تنظیمات، کارت «سینک خودکار» آدرس فعلی لپ‌تاپ و یک QR نشان می‌دهد؛ روی گوشی همان آدرس را می‌شود دستی وارد کرد یا QR را با دوربین گوشی اسکن کرد. اگر آدرس عوض شد، دکمه‌ی «پیدا کن» را بزن.</li>
+      <li><b>پیدا نشدن لپ‌تاپ:</b> مطمئن شو گوشی و لپ‌تاپ روی یک وای‌فای‌اند (نه یکی وای‌فای و یکی هات‌اسپات جدا)، و ویندوز اجازه‌ی دسترسی Node.js به شبکه را داده باشد.</li>
+      <li><b>سطح شروع:</b> پیش‌فرض A1 است. در تنظیمات می‌شود از A2، B1، B2، C1 یا C2 شروع کرد؛ درس‌ها و پیشرفت قبلی پاک نمی‌شوند.</li>
+      <li><b>صدا:</b> همه‌ی کلیپ‌ها داخل اپ هستند. اگر صدایی نشنیدی، اول دکمه‌ی صدا/ویبره‌ی گوشی و اجازه‌ی پخش خودکار مرورگر را چک کن.</li>
+      <li><b>اندازه:</b> فایل تک‌صفحه‌ای حدود ۲ مگابایت و فایل زیپ حدود ۰٫۹ مگابایت است؛ برای تلگرام و واتساپ راحت است.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>🗂 اگر خواستی روی هاست خودت بگذاری</h2>
+    <p>فقط این‌ها را با همان ساختار پوشه آپلود کن؛ هیچ بک‌اند یا دیتابیسی لازم نیست:</p>
+    <p><code>index.html</code> · <code>manifest.json</code> · <code>sw.js</code> · <code>css/</code> · <code>js/</code> · <code>assets/</code> · <code>icons/</code></p>
+    <p class="muted">اگر روی Liara می‌خواهی، اول <code>liara login</code> را در ترمینال بزن و بعد پروژه را دیپلوی کن.</p>
+  </section>
+</main>
+</body>
+</html>

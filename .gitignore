@@ -1,0 +1,16 @@
+# local tooling / editor state
+.zcode/
+tools/.sync-state.json
+tools/.sync-state.backup.json
+
+# signing key — never publish
+android/*.keystore
+
+# generated duplicates (the source at the repo root is the real app)
+dist/pwa/
+dist/*.zip
+dist/LingoLab-1.4.*.apk
+
+# OS noise
+Thumbs.db
+.DS_Store
