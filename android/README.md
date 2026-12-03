@@ -18,7 +18,7 @@
 
 ## امضا
 
-- keystore: lingolab-release.keystore (alias: lingolab، رمز: lingolab2026)
+- keystore: lingolab-release.keystore (alias: lingolab، رمز: lingolab2026) — این فایل عمداً در گیت‌هاب منتشر نشده و فقط روی سیستم سازنده نگه داشته می‌شود؛ برای آپدیت نسخه‌ی نصب‌شده حتماً همان keystore را نگه دار.
 - برای انتشار در گوگل‌پلی باید keystore خودتان را نگه دارید؛ گم شدنش یعنی نمی‌توانید نسخه بعدی را روی نسخه نصب‌شده آپدیت کنید.
 
 ## چطور صدا در APK کار می‌کند؟
