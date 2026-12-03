@@ -51,7 +51,7 @@ write('android/build_aab.ps1', read('android/build_aab.ps1')
   .replace(/\$verCode = \d+/, `$verCode = ${code}`)
   .replace(/\$verName = '[^']+'/, `$verName = '${version}'`));
 
-/* asset cache-busters: only the assets whose ?v= is pinned */
+/* asset cache-busters: every local script/style/manifest is pinned to the version */
 write('index.html', read('index.html').replace(/\?v=[\d.]+/g, '?v=' + version));
 
 const sw = read('sw.js');

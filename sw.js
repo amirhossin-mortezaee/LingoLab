@@ -1,6 +1,6 @@
 /* LingoLab service worker — cache-first for everything, so the site works offline */
 'use strict';
-const CACHE = 'lingolab-v15';
+const CACHE = 'lingolab-v16';
 const CORE = [
   './', './index.html', './manifest.json', './version.json',
   './css/app.css',
@@ -72,7 +72,9 @@ self.addEventListener('fetch', (e) => {
   }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(e.request, { ignoreSearch: true });
+    // Exact match first: a new ?v=<version> must miss the old entry so the fresh
+    // file is fetched. ignoreSearch is only a fallback for older cache entries.
+    const hit = (await cache.match(e.request)) || (await cache.match(e.request, { ignoreSearch: true }));
     if (hit) return hit;
     try {
       const res = await fetch(e.request);
