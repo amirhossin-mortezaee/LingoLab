@@ -15,3 +15,6 @@ dist/LingoLab-1.4.*.apk
 # OS noise
 Thumbs.db
 .DS_Store
+
+# local release helpers (contain the push/release flow, not app code)
+.zcode/*.ps1
