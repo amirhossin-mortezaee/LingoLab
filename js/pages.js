@@ -138,7 +138,10 @@
     close.addEventListener('click', () => { LL.Store.s.settings.skipUpdate = v; LL.Store.save(); clear(host); });
     host.append(h('div', { class: 'update-strip' },
       h('span', { class: 'update-strip-ico' }, '🎉'),
-      h('div', { class: 'update-strip-main' }, h('b', {}, 'نسخه‌ی ' + faNum(v) + ' آماده‌ست'), h('span', { class: 'muted small' }, 'همین حالا به‌روزرسانی کن')),
+      h('div', { class: 'update-strip-main' },
+        h('b', {}, 'نسخه‌ی ' + faNum(v) + ' آماده‌ست'),
+        h('span', { class: 'muted small' }, 'همین حالا به‌روزرسانی کن'),
+        h('div', { class: 'bar update-strip-bar' }, h('div', { class: 'bar-fill', style: { width: '0%' } }))),
       tap, close));
   }
   document.addEventListener('ll-update', renderStrip);
@@ -161,8 +164,10 @@
     if (msg) UI.toast(msg, 'err', 5000);
   };
   window.__updateProgress = function (pct) {
-    const bar = document.querySelector('.update-progress .bar-fill');
-    if (bar) bar.style.width = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
+    const p = Math.max(0, Math.min(100, Number(pct) || 0)) + '%';
+    document.querySelectorAll('.update-progress .bar-fill, .update-strip-bar .bar-fill').forEach((bar) => { bar.style.width = p; });
+    const label = document.querySelector('.update-strip-bar');
+    if (label && pct >= 100) label.classList.add('done');
   };
 
   /* ───────── home ───────── */

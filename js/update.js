@@ -84,7 +84,7 @@
       document.body.classList.add('updating');
       const ok = window.AndroidUpdate.download(m.android.apk, m.android.url, m.version);
       if (ok) {
-        if (LL.UI) LL.UI.toast('دانلود نسخه‌ی ' + m.version + ' شروع شد…', '', 4000);
+        if (LL.UI) LL.UI.toast('دانلود نسخه‌ی ' + (LL.faNum ? LL.faNum(m.version) : m.version) + ' شروع شد…', '', 4000);
         if (window.LL.renderUpdate) LL.renderUpdate();
         return true;
       }

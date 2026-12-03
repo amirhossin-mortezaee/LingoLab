@@ -605,3 +605,7 @@ body.updating .update-progress { display: block; }
 .update-card .update-state { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
 .update-card .update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .update-card .update-actions .btn { flex: 1; min-width: 180px; }
+
+.update-strip-bar { height: 5px; margin-top: 6px; display: none; }
+body.updating .update-strip-bar { display: block; }
+.update-strip-bar.done .bar-fill { background: var(--good); }
