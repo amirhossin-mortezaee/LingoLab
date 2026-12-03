@@ -2987,18 +2987,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const btn = h('button', { class: 'rec-btn', type: 'button', 'aria-label': 'ضبط' }, LL.icon('mic', 26), h('span', {}, 'ضبط صدات'));
     const status = h('div', { class: 'rec-status' }, 'روی دکمه بزن، بلند بگو؛ دوباره بزن تا ضبط تموم شه.');
     const tools = h('div', { class: 'rec-tools' });
-    let active = false, timer = 0, rated = false;
+    let active = false, timer = 0, rated = false, autoDone = false;
     /** Single exit point: manual 👍/💪 or an automatic high-score pass. */
     const rate = (ok, auto) => {
-      if (rated) return;
-      rated = true;
-      box.classList.add('rated');
       if (auto) {
+        if (autoDone) return;
+        autoDone = true;
+        rated = true;
+        box.classList.add('rated');
         const b = h('div', { class: 'rec-auto' }, '✅ نمره‌ی بالا — خودکار رفتیم مرحله‌ی بعد');
         tools.append(b);
         LL.autoDir(b);
+        o.onRate(true, true);
+        return;
       }
-      o.onRate(ok, auto);
+      if (rated) return;
+      rated = true;
+      box.classList.add('rated');
+      o.onRate(ok, false);
     };
     draw();
     btn.addEventListener('click', async () => {
