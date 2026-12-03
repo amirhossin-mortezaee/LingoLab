@@ -814,6 +814,8 @@
       item('🎯', 'تصحیح speaking', 'بگو، امتیاز بگیر و صداهای سخت را درست کن', '#/speaking'),
       item('📊', 'آمار من', 'سطح، مهارت‌ها، فعالیت و نشان‌ها', '#/stats'),
       item('⚙️', 'تنظیمات', 'سطح شروع، صدا، هدف روزانه، نصب روی گوشی', '#/settings'),
+      item('⬆️', 'به‌روزرسانی', updateAvailable() ? 'نسخه‌ی جدید آماده‌ی نصب است' : 'نسخه‌ی ' + faNum(LL.VERSION) + ' نصب شده', null,
+        (e) => { e.preventDefault(); if (updateAvailable()) updateAction(); else LL.Router.go('settings'); }),
       item('❓', 'راهنما', 'چطور با لینگولب کار کنم', null, (e) => { e.preventDefault(); help(); }));
   };
   function help() {
