@@ -1,0 +1,15 @@
+{
+  "repo": "amirhossin-mortezaee/LingoLab",
+  "description": "آموزش تعاملی انگلیسی از A1 تا C2 و آیلتس — وب‌اپ آفلاین + اپ اندروید",
+  "homepage": "https://amirhossin-mortezaee.github.io/LingoLab/",
+  "releases": {
+    "v1.4.6": {
+      "name": "لینگولب ۱.۴.۶ — سازگار با Google Play",
+      "body": "## تازه‌ها\n- targetSdkVersion به ۳۶ (اندروید ۱۶) ارتقا یافت — الزام جدید Google Play.\n- پشتیبانی از edge-to-edge اندروید ۱۵/۱۶ (محتوا زیر نوار وضعیت نمی‌رود).\n- خروجی AAB امضاشده برای آپلود در Play Console.\n- حذف فایل‌های اضافی (.git و …) از داخل APK.\n\n## فایل‌ها\n- LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10406).\n- LingoLab.aab — آپلود در Google Play Console.\n- lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین."
+    },
+    "v1.4.5": {
+      "name": "لینگولب ۱.۴.۵ — تصحیح لهجه و رد خودکار",
+      "body": "## تازه‌ها\n- تصحیح گفتار حالا لهجه و وضوح را جدا نمره می‌دهد و نمره‌دهی سخت‌گیرانه‌تر شده است.\n- اگر نمره‌ی تلفظ ۹۰ یا بالاتر شود، مرحله خودکار رد می‌شود (قابل خاموش کردن از تنظیمات ← تلفظ).\n- نسخه اندروید 1.4.5 (versionCode 10405).\n\nنصب: فایل LingoLab.apk را دانلود و روی گوشی نصب کن."
+    }
+  }
+}
