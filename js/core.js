@@ -6,10 +6,10 @@
   const SKILLS = ['reading', 'writing', 'listening', 'speaking'];
   LL.SKILLS = SKILLS;
   LL.SKILL_META = {
-    reading: { fa: 'خوندن', en: 'Reading', icon: '📖', color: '#f59e0b' },
-    writing: { fa: 'نوشتن', en: 'Writing', icon: '✏️', color: '#ec4899' },
-    listening: { fa: 'شنیدن', en: 'Listening', icon: '🎧', color: '#0ea5e9' },
-    speaking: { fa: 'حرف زدن', en: 'Speaking', icon: '🗣️', color: '#10b981' }
+    reading: { fa: 'خوندن', en: 'Reading', icon: 'book', color: '#f59e0b' },
+    writing: { fa: 'نوشتن', en: 'Writing', icon: 'pencil', color: '#ec4899' },
+    listening: { fa: 'شنیدن', en: 'Listening', icon: 'headphones', color: '#0ea5e9' },
+    speaking: { fa: 'حرف زدن', en: 'Speaking', icon: 'mic', color: '#10b981' }
   };
   LL.ASSET = 'assets/audio/';
 
@@ -17,6 +17,19 @@
   function append(e, c) {
     if (c == null || c === false) return;
     if (Array.isArray(c)) { c.forEach((x) => append(e, x)); return; }
+    /* Authored strings may still carry an emoji token; render the matching 3D
+       icon tile instead (and drop pictographs we have no icon for), so no
+       colour emoji ever reaches the screen. */
+    if (typeof c === 'string' && LL.richParts) {
+      const rich = LL.richParts(c);
+      if (rich) {
+        rich.forEach((p) => {
+          if (typeof p === 'string') e.append(document.createTextNode(p));
+          else e.append(LL.Icon(p.icon, p.size || 0));
+        });
+        return;
+      }
+    }
     e.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
   const SVG_TAGS = ['svg', 'circle', 'path', 'g', 'line', 'rect', 'polyline', 'polygon', 'text', 'defs', 'linearGradient', 'stop', 'ellipse'];
@@ -29,7 +42,7 @@
         if (v == null || v === false) continue;
         if (k === 'class') { if (e instanceof SVGElement) e.setAttribute('class', v); else e.className = v; }
         else if (k === 'html') e.innerHTML = v; // authored content only — never user input
-        else if (k === 'text') e.textContent = v;
+        else if (k === 'text') { if (LL.richParts && LL.richParts(v)) append(e, v); else e.textContent = v; }
         else if (k === 'dir') e.dir = v;
         else if (k === 'dataset') Object.assign(e.dataset, v);
         else if (k === 'style' && typeof v === 'object') {
@@ -354,36 +367,36 @@
   /* ───────── badges ───────── */
   const done = (s) => Store.doneCount();
   LL.BADGES = [
-    { id: 'first', icon: '🌱', title: 'اولین قدم', desc: 'اولین درس رو تموم کردی', test: (s) => done(s) >= 1 },
-    { id: 'l10', icon: '🚀', title: 'ده تا', desc: '۱۰ درس تمام شد', test: (s) => done(s) >= 10 },
-    { id: 'l50', icon: '⭐', title: 'نیمه‌ی راه', desc: '۵۰ درس تمام شد', test: (s) => done(s) >= 50 },
-    { id: 'l100', icon: '🏅', title: 'صد درس', desc: '۱۰۰ درس تمام شد', test: (s) => done(s) >= 100 },
-    { id: 'all', icon: '👑', title: 'کل مسیر', desc: 'همه‌ی درس‌های مسیر تموم شد', test: (s) => LL.Data.order.length > 0 && done(s) >= LL.Data.order.length },
-    { id: 's3', icon: '🔥', title: 'سه روز پشت‌سرهم', desc: '۳ روز زنجیره', test: (s) => s.streak.best >= 3 },
-    { id: 's7', icon: '🚒', title: 'یک هفته!', desc: '۷ روز زنجیره', test: (s) => s.streak.best >= 7 },
-    { id: 's30', icon: '🌋', title: 'سی روز', desc: '۳۰ روز زنجیره', test: (s) => s.streak.best >= 30 },
-    { id: 's100', icon: '🌈', title: 'صد روز', desc: '۱۰۰ روز زنجیره', test: (s) => s.streak.best >= 100 },
-    { id: 'xp1', icon: '⚡', title: 'هزار امتیاز', desc: 'به ۱۰۰۰ امتیاز رسیدی', test: (s) => s.xp >= 1000 },
-    { id: 'xp5', icon: '⚡', title: 'پنج هزار', desc: 'به ۵۰۰۰ امتیاز رسیدی', test: (s) => s.xp >= 5000 },
-    { id: 'xp20', icon: '⚡', title: 'بیست هزار', desc: 'به ۲۰۰۰۰ امتیاز رسیدی', test: (s) => s.xp >= 20000 },
-    { id: 'w100', icon: '📚', title: 'صد کلمه', desc: '۱۰۰ کلمه یاد گرفتی', test: (s) => Object.keys(s.srs).length >= 100 },
-    { id: 'w500', icon: '📚', title: 'پانصد کلمه', desc: '۵۰۰ کلمه یاد گرفتی', test: (s) => Object.keys(s.srs).length >= 500 },
-    { id: 'w1500', icon: '📚', title: 'هزار و پانصد کلمه', desc: '۱۵۰۰ کلمه یاد گرفتی', test: (s) => Object.keys(s.srs).length >= 1500 },
-    { id: 'perfect', icon: '💯', title: 'بی‌غلط', desc: 'یک درس رو بدون هیچ اشتباهی تموم کردی', test: (s) => Object.values(s.lessons).some((l) => l.done && l.best >= 100) },
-    { id: 'mic10', icon: '🎤', title: 'صدات شنیده شد', desc: '۱۰ بار با میکروفون تمرین کردی', test: (s) => s.counters.recordings >= 10 },
-    { id: 'mic50', icon: '🎤', title: 'گوینده', desc: '۵۰ بار با میکروفون تمرین کردی', test: (s) => s.counters.recordings >= 50 },
-    { id: 'spk10', icon: '🎯', title: 'تصحیح‌گیر', desc: '۱۰ بار صحبتت را تصحیح کردی', test: (s) => s.speech && s.speech.attempts >= 10 },
-    { id: 'spk90', icon: '🌟', title: 'تلفظ درخشان', desc: 'یک جمله را با امتیاز ۹۰ یا بیشتر گفتی', test: (s) => s.speech && s.speech.best >= 90 },
-    { id: 'write5', icon: '📝', title: 'نویسنده', desc: '۵ متن آزاد نوشتی', test: (s) => s.counters.writings >= 5 },
-    { id: 'rev100', icon: '🧠', title: 'حافظه‌ی قوی', desc: '۱۰۰ مرور انجام دادی', test: (s) => s.counters.reviews >= 100 },
-    { id: 'rev500', icon: '🧠', title: 'فراموش‌نکردنی', desc: '۵۰۰ مرور انجام دادی', test: (s) => s.counters.reviews >= 500 },
+    { id: 'first', icon: 'seed', title: 'اولین قدم', desc: 'اولین درس رو تموم کردی', test: (s) => done(s) >= 1 },
+    { id: 'l10', icon: 'rocket', title: 'ده تا', desc: '۱۰ درس تمام شد', test: (s) => done(s) >= 10 },
+    { id: 'l50', icon: 'star', title: 'نیمه‌ی راه', desc: '۵۰ درس تمام شد', test: (s) => done(s) >= 50 },
+    { id: 'l100', icon: 'medal', title: 'صد درس', desc: '۱۰۰ درس تمام شد', test: (s) => done(s) >= 100 },
+    { id: 'all', icon: 'crown', title: 'کل مسیر', desc: 'همه‌ی درس‌های مسیر تموم شد', test: (s) => LL.Data.order.length > 0 && done(s) >= LL.Data.order.length },
+    { id: 's3', icon: 'flame', title: 'سه روز پشت‌سرهم', desc: '۳ روز زنجیره', test: (s) => s.streak.best >= 3 },
+    { id: 's7', icon: 'flame', title: 'یک هفته!', desc: '۷ روز زنجیره', test: (s) => s.streak.best >= 7 },
+    { id: 's30', icon: 'flame', title: 'سی روز', desc: '۳۰ روز زنجیره', test: (s) => s.streak.best >= 30 },
+    { id: 's100', icon: 'rainbow', title: 'صد روز', desc: '۱۰۰ روز زنجیره', test: (s) => s.streak.best >= 100 },
+    { id: 'xp1', icon: 'bolt', title: 'هزار امتیاز', desc: 'به ۱۰۰۰ امتیاز رسیدی', test: (s) => s.xp >= 1000 },
+    { id: 'xp5', icon: 'bolt', title: 'پنج هزار', desc: 'به ۵۰۰۰ امتیاز رسیدی', test: (s) => s.xp >= 5000 },
+    { id: 'xp20', icon: 'bolt', title: 'بیست هزار', desc: 'به ۲۰۰۰۰ امتیاز رسیدی', test: (s) => s.xp >= 20000 },
+    { id: 'w100', icon: 'books', title: 'صد کلمه', desc: '۱۰۰ کلمه یاد گرفتی', test: (s) => Object.keys(s.srs).length >= 100 },
+    { id: 'w500', icon: 'books', title: 'پانصد کلمه', desc: '۵۰۰ کلمه یاد گرفتی', test: (s) => Object.keys(s.srs).length >= 500 },
+    { id: 'w1500', icon: 'books', title: 'هزار و پانصد کلمه', desc: '۱۵۰۰ کلمه یاد گرفتی', test: (s) => Object.keys(s.srs).length >= 1500 },
+    { id: 'perfect', icon: 'check', title: 'بی‌غلط', desc: 'یک درس رو بدون هیچ اشتباهی تموم کردی', test: (s) => Object.values(s.lessons).some((l) => l.done && l.best >= 100) },
+    { id: 'mic10', icon: 'mic', title: 'صدات شنیده شد', desc: '۱۰ بار با میکروفون تمرین کردی', test: (s) => s.counters.recordings >= 10 },
+    { id: 'mic50', icon: 'mic', title: 'گوینده', desc: '۵۰ بار با میکروفون تمرین کردی', test: (s) => s.counters.recordings >= 50 },
+    { id: 'spk10', icon: 'target', title: 'تصحیح‌گیر', desc: '۱۰ بار صحبتت را تصحیح کردی', test: (s) => s.speech && s.speech.attempts >= 10 },
+    { id: 'spk90', icon: 'sparkles', title: 'تلفظ درخشان', desc: 'یک جمله را با امتیاز ۹۰ یا بیشتر گفتی', test: (s) => s.speech && s.speech.best >= 90 },
+    { id: 'write5', icon: 'pencil', title: 'نویسنده', desc: '۵ متن آزاد نوشتی', test: (s) => s.counters.writings >= 5 },
+    { id: 'rev100', icon: 'brain', title: 'حافظه‌ی قوی', desc: '۱۰۰ مرور انجام دادی', test: (s) => s.counters.reviews >= 100 },
+    { id: 'rev500', icon: 'brain', title: 'فراموش‌نکردنی', desc: '۵۰۰ مرور انجام دادی', test: (s) => s.counters.reviews >= 500 },
     ...SKILLS.map((k) => ({ id: 'sk-' + k, icon: LL.SKILL_META[k].icon, title: LL.SKILL_META[k].fa + ' رو جمع کردی', desc: '۱۰۰۰ امتیاز در مهارت ' + LL.SKILL_META[k].fa, test: (s) => s.xpSkill[k] >= 1000 }))
   ];
   Store.checkBadges = function () {
     const fresh = [];
     const all = LL.BADGES.concat(
       LL.Data.stages.filter((st) => st.badge !== false).map((st) => ({
-        id: 'st-' + st.id, icon: st.emoji || '🏆', title: 'فاتح ' + st.title,
+        id: 'st-' + st.id, icon: st.icon || 'trophy', title: 'فاتح ' + st.title,
         desc: 'همه‌ی درس‌های مرحله‌ی «' + st.title + '» تموم شد',
         test: (s) => { const p = Store.stageProgress(st.id); return p.total > 0 && p.done >= p.total; }
       }))
@@ -487,7 +500,7 @@
         let v = seen[key];
         if (!v) {
           v = { id, key, w: item.w, fa: item.fa, pr: item.pr || '', prFa: item.prFa || '', ipa: item.ipa || '', ex: item.ex || '', exFa: item.exFa || '',
-                pos: item.pos || '', emoji: item.emoji || '', lesson: lessonId, stage, cat: cat || '' };
+                pos: item.pos || '', lesson: lessonId, stage, cat: cat || '' };
           seen[key] = v; this.vocab.push(v);
         }
         this.vocabById[id] = v;
@@ -509,8 +522,8 @@
     lessonsOf(unitId) { const u = this.unit[unitId]; return u ? u.all.slice() : []; },
     lessonsOfStage(stageId) { return this.order.filter((id) => this.lesson[id].stage === stageId); }
   });
-  LL.VERSION = '1.5.0';
-  LL.VERSION_CODE = 10500;
+  LL.VERSION = '1.5.1';
+  LL.VERSION_CODE = 10501;
 
   /* ───────── router ───────── */
   const Router = (LL.Router = {

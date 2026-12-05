@@ -87,7 +87,7 @@
     const link = h('button', { class: 'link-btn', type: 'button' });
     const render = () => {
       clear(wrap);
-      link.textContent = show ? '⌨️ کیبورد روی صفحه (روشن)' : '⌨️ کیبورد روی صفحه (خاموش)';
+      LL.setRich(link, show ? '⌨️ کیبورد روی صفحه (روشن)' : '⌨️ کیبورد روی صفحه (خاموش)');
       if (show) { wrap.append(kb); inp.inputMode = 'none'; } else inp.inputMode = 'text';
     };
     link.addEventListener('click', () => { show = !show; render(); });
@@ -252,7 +252,7 @@
       active = true;
       btn.classList.add('on');
       btn.lastChild.textContent = 'توقف';
-      status.textContent = 'در حال ضبط… 🔴';
+      LL.setRich(status, 'در حال ضبط… 🔴');
       timer = setTimeout(finish, 20000);
     });
     async function finish() {
@@ -335,7 +335,7 @@
       }
       const p = Math.min(100, Math.round((cov / total) * 100));
       pct.textContent = faNum(p) + '٪';
-      if (p >= 85 && !finished) { finished = true; wrap.classList.add('done'); pct.textContent = '✅ ' + faNum(p) + '٪'; onDone(); }
+      if (p >= 85 && !finished) { finished = true; wrap.classList.add('done'); LL.setRich(pct, '✅ ' + faNum(p) + '٪'); onDone(); }
     };
     const pos = (e) => { const b = user.getBoundingClientRect(); return [Math.round((e.clientX - b.left) * (px / b.width)), Math.round((e.clientY - b.top) * (px / b.height))]; };
     user.addEventListener('pointerdown', (e) => { e.preventDefault(); try { user.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } last = pos(e); u.beginPath(); u.arc(last[0], last[1], u.lineWidth / 2, 0, Math.PI * 2); u.fill(); mark(last[0], last[1]); });
@@ -829,7 +829,7 @@
           sounds.map((s, i) => h('button', { class: 'pill-btn', type: 'button', onclick: () => (s.code ? LL.Audio.phoneme(s.code) : LL.Audio.say(s.w)) }, LL.icon('speaker', 18), 'صدای حرف' + (sounds.length > 1 ? ' ' + faNum(i + 1) : '')))),
         L.fa ? h('div', { class: 'abc-fa' }, L.fa) : null));
       sounds.forEach((s) => card.append(h('div', { class: 'abc-word' },
-        h('span', { class: 'vocab-emoji', text: s.emoji || '🔤' }),
+        h('span', { class: 'vocab-emoji' }, LL.Icon.word(s.w)),
         h('div', { class: 'abc-word-text' }, h('div', { dir: 'ltr' }, h('b', {}, s.w), s.ipa ? h('span', { class: 'ipa' }, ' /' + s.ipa + '/') : null), h('span', { class: 'muted' }, s.fa)),
         UI.speakBtn(s.w))));
       if (L.tip) card.append(h('div', { class: 'tip' }, L.tip));
@@ -870,7 +870,7 @@
           P.spell ? h('div', { class: 'phon-spell' }, 'معمولاً این‌طوری نوشته می‌شه: ', h('span', { dir: 'ltr' }, h('b', {}, P.spell))) : null)));
       card.querySelector('.phon-ipa').addEventListener('click', () => LL.Audio.phoneme(file));
       card.append(h('div', { class: 'abc-word' },
-        h('span', { class: 'vocab-emoji', text: P.emoji || '🔤' }),
+        h('span', { class: 'vocab-emoji' }, LL.Icon.word(P.w)),
         h('div', { class: 'abc-word-text' }, h('div', { dir: 'ltr' }, h('b', {}, P.w), h('span', { class: 'ipa' }, ' /' + P.ipa + '/')), h('span', { class: 'muted' }, P.fa)),
         UI.speakBtn(P.w)));
       if (more.length) card.append(h('div', { class: 'phon-more' }, h('div', { class: 'muted small' }, 'کلمه‌های دیگه با همین صدا (کلیک کن):'), h('div', { class: 'chips ltr' }, more.map((w) => { const c = h('button', { class: 'chip', type: 'button', dir: 'ltr' }, w); c.addEventListener('click', () => LL.Audio.say(w)); return c; }))));
@@ -963,7 +963,7 @@
 
   Ex.inter = (ctx) => {
     const st = ctx.step;
-    ctx.root.append(h('div', { class: 'card center inter' }, h('div', { class: 'inter-emoji' }, st.emoji || '🔁'), h('h2', {}, st.title || ''), h('p', { class: 'muted' }, st.text || '')));
+    ctx.root.append(h('div', { class: 'card center inter' }, h('div', { class: 'inter-emoji' }, LL.icon('sparkles', 52, { tile: true })), h('h2', {}, st.title || ''), h('p', { class: 'muted' }, st.text || '')));
     ctx.foot(nextBtn(ctx, st.btn));
   };
 
@@ -991,7 +991,7 @@
       };
       ok.addEventListener('click', go);
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-      card.append(h('div', { class: 'q-text' }, 'به انگلیسی چی می‌شه؟'), h('div', { class: 'srs-fa' }, v.emoji ? v.emoji + ' ' : '', v.fa), h('div', { class: 'input-row' }, inp, ok), osk.link, osk.wrap);
+      card.append(h('div', { class: 'q-text' }, 'به انگلیسی چی می‌شه؟'), h('div', { class: 'srs-fa' }, LL.Icon.word(v.w, 26), ' ', v.fa), h('div', { class: 'input-row' }, inp, ok), osk.link, osk.wrap);
     } else {
       const front = h('div', { class: 'srs-front' });
       if (mode === 'listen') {

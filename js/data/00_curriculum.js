@@ -5,7 +5,7 @@
   const D = window.LL.Data;
 
   D.stage({
-    id: 'al', title: 'الفبا و کیبورد', en: 'Alphabet & Keyboard', emoji: '🔤',
+    id: 'al', title: 'الفبا و کیبورد', en: 'Alphabet & Keyboard', icon: 'letter',
     desc: 'اسم و صدای ۲۶ حرف، اعداد و علائم، املا کردن و تایپ با ده انگشت.',
     units: [
       { id: 'al-u1', title: 'آشنایی با حروف', lessons: ['al-01', 'al-02', 'al-03'] },
@@ -15,7 +15,7 @@
   });
 
   D.stage({
-    id: 'ph', title: 'فونیکس و تلفظ', en: 'Phonics & Pronunciation', emoji: '🔊',
+    id: 'ph', title: 'فونیکس و تلفظ', en: 'Phonics & Pronunciation', icon: 'wave',
     desc: '۴۴ صدای انگلیسی، قواعد خواندن کلمه‌ها، هجا، فشار و تلفظ طبیعی.',
     units: [
       { id: 'ph-u1', title: 'صداهای کوتاه و ترکیب', lessons: ['ph-01', 'ph-02', 'ph-03', 'ph-04'] },
@@ -26,7 +26,7 @@
   });
 
   D.stage({
-    id: 'a1', title: 'A1 — مبتدی', en: 'Beginner', emoji: '🌱',
+    id: 'a1', title: 'A1 — مبتدی', en: 'Beginner', icon: 'seed',
     desc: 'اولین جمله‌ها: ضمایر، am/is/are، معرفی خود، اعداد و ساعت، جملات ساده.',
     topics: ['ضمایر I, you, he, she', 'فعل‌های am / is / are', 'معرفی خود و دیگران', 'اعداد، ساعت، روزها و کلمه‌های ساده', 'جملات ساده‌ی مثبت، منفی و سؤالی'],
     units: [
@@ -37,7 +37,7 @@
   });
 
   D.stage({
-    id: 'a2', title: 'A2 — مقدماتی', en: 'Elementary', emoji: '🌿',
+    id: 'a2', title: 'A2 — مقدماتی', en: 'Elementary', icon: 'leaf',
     desc: 'حال ساده و استمراری، گذشته‌ی ساده، کار و خانه و خرید، مکالمه‌ی روزمره.',
     topics: ['حال ساده (Present Simple)', 'حال استمراری (Present Continuous)', 'گذشته‌ی ساده (Past Simple)', 'کار، خانه، خرید و غذا', 'مکالمه و توصیف اتفاقات روزمره'],
     units: [
@@ -52,7 +52,7 @@
   });
 
   D.stage({
-    id: 'b1', title: 'B1 — متوسط', en: 'Intermediate', emoji: '🌳',
+    id: 'b1', title: 'B1 — متوسط', en: 'Intermediate', icon: 'tree',
     desc: 'گذشته‌های بی‌قاعده، آینده (will / going to)، حال کامل، مقایسه، مُدال‌ها و افعال عبارتی.',
     topics: ['گذشته‌های بی‌قاعده و قصه‌گویی', 'آینده: will و going to', 'حال کامل (Present Perfect)', 'مقایسه و مقدار', 'should / must / have to / could', 'افعال عبارتی و ساختارهای نو'],
     units: [
@@ -66,7 +66,7 @@
   });
 
   D.stage({
-    id: 'b2', title: 'B2 — متوسط رو به بالا', en: 'Upper Intermediate', emoji: '⛰️',
+    id: 'b2', title: 'B2 — متوسط رو به بالا', en: 'Upper Intermediate', icon: 'mountain',
     desc: 'گذشته و آینده‌ی کامل، شرطی‌ها، مجهول، گزارش گفتار، مُدال‌های پیشرفته و نوشتن.',
     topics: ['گذشته‌ی کامل و زمان‌های روایتی', 'آینده‌ی استمراری و کامل', 'شرطی ۰ تا ۳ و wish', 'مجهول (Passive)', 'گزارش گفتار (Reported Speech)', 'should have / must have'],
     units: [
@@ -80,7 +80,7 @@
   });
 
   D.stage({
-    id: 'c1', title: 'C1 — پیشرفته', en: 'Advanced', emoji: '🎯',
+    id: 'c1', title: 'C1 — پیشرفته', en: 'Advanced', icon: 'target',
     desc: 'متون تخصصی، مکالمه‌ی روان، اصطلاحات و نوشتار آکادمیک و حرفه‌ای.',
     topics: ['درک متون تخصصی و آکادمیک', 'مکالمه‌ی روان و طبیعی', 'اصطلاحات و ترکیب‌های رایج', 'نوشتار آکادمیک و حرفه‌ای'],
     units: [
@@ -91,7 +91,7 @@
   });
 
   D.stage({
-    id: 'c2', title: 'C2 — تسلط', en: 'Proficiency', emoji: '🏆',
+    id: 'c2', title: 'C2 — تسلط', en: 'Proficiency', icon: 'trophy',
     desc: 'ظرافت‌های معنا، کنایه و لحن، ساختارهای تأکیدی و استفاده‌ی حرفه‌ای از زبان.',
     topics: ['درک موضوعات پیچیده', 'بیان دقیق و طبیعی', 'طعنه، کنایه و لحن', 'مذاکره، ارائه و نوشتار حرفه‌ای'],
     units: [
@@ -101,7 +101,7 @@
   });
 
   D.stage({
-    id: 'xl', title: 'پل به سوی آیلتس', en: 'IELTS Bridge', emoji: '🎓',
+    id: 'xl', title: 'پل به سوی آیلتس', en: 'IELTS Bridge', icon: 'cap',
     desc: 'آشنایی با آزمون و تکنیک‌های خواندن، شنیدن، گفتن و نوشتن.',
     units: [
       { id: 'xl-u1', title: 'آشنایی و خواندن', lessons: ['xl-01', 'xl-02', 'xl-03'] },

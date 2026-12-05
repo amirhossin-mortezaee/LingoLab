@@ -4,31 +4,9 @@
   const LL = (window.LL = window.LL || {});
   const h = LL.h, clear = LL.clear, faNum = LL.faNum;
 
-  const ICONS = {
-    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/>',
-    path: '<circle cx="6" cy="19" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8 17l3-3M13.5 10.5l2.5-2.5"/>',
-    review: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
-    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-    more: '<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',
-    speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.5 9.5 0 0 1 0 13.2"/>',
-    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/>',
-    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
-    stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    arrowL: '<path d="M15 18l-6-6 6-6"/>',
-    arrowR: '<path d="M9 18l6-6-6-6"/>',
-    star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>',
-    flame: '<path d="M12 22c4.4 0 7.5-3 7.5-7.2 0-3.1-1.8-5.6-3.6-7.5-.3 1.9-1.2 3.3-2.6 4.2.3-3.2-.9-6.4-3.3-8.5C9 6 6.5 9.3 6.5 14.8 6.5 19 7.6 22 12 22z"/>',
-    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
-    chevD: '<path d="M6 9l6 6 6-6"/>',
-    turtle: '<path d="M3 12.5c2-4 5-6 9-6s7 2 9 6c-2 3.5-5 5-9 5s-7-1.5-9-5z"/><path d="M12 6.5V4M5 9l-2-1.5M19 9l2-1.5M5 16l-1.5 2M19 16l1.5 2"/>'
-  };
-  function icon(name, size) {
-    const s = size || 22;
-    return h('span', { class: 'icon', html: `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>` });
-  }
+  /* All glyphs live in js/icons.js; `icon()` is the shared entry point. */
+  const ICONS = LL.ICONS || {};
+  function icon(name, size, opts) { return LL.Icon(name, size, opts); }
 
   /* ── motion helpers ──
      Everything here is decorative: if the user asks for reduced motion we skip it
@@ -130,7 +108,7 @@
         ['home', 'خانه', 'home'], ['path', 'مسیر', 'path'], ['review', 'مرور', 'review', () => LL.SRS.due().length], ['dict', 'واژه‌نامه', 'book'], ['more', 'بیشتر', 'more']
       ];
       for (const [id, title, ic, badge] of tabs) {
-        const a = h('a', { class: 'tab', href: '#/' + id, 'data-tab': id }, icon(ic, 23), h('span', { text: title }));
+        const a = h('a', { class: 'tab', href: '#/' + id, 'data-tab': id }, icon(ic, 20, { tile: true }), h('span', { text: title }));
         if (badge) a.append(h('span', { class: 'tab-badge', 'data-badge': id }));
         t.append(a);
       }
@@ -141,7 +119,7 @@
         const on = a.dataset.tab === name;
         if (on && !a.classList.contains('on') && !Motion.calm()) {
           // restart the pop so switching tabs always feels acknowledged
-          const ic = a.querySelector('.icon');
+          const ic = a.querySelector('.ic3d');
           if (ic) { ic.style.animation = 'none'; void ic.offsetWidth; ic.style.animation = ''; }
         }
         a.classList.toggle('on', on);
@@ -159,8 +137,8 @@
       const s = LL.Store.s, lv = LL.levelOf(s.xp);
       const prevXP = Number(this.topEl.dataset.xp || s.xp);
       clear(this.topEl).append(
-        h('span', { class: 'stat streak' + (s.streak.cur > 0 ? ' hot' : ''), title: 'زنجیره‌ی روزها' }, icon('flame', 18), faNum(s.streak.cur)),
-        h('span', { class: 'stat xp', title: 'امتیاز' }, icon('bolt', 18), h('span', { class: 'stat-n' }, faNum(s.xp))),
+        h('span', { class: 'stat streak' + (s.streak.cur > 0 ? ' hot' : ''), title: 'زنجیره‌ی روزها' }, icon('flame', 16, { tile: true }), faNum(s.streak.cur)),
+        h('span', { class: 'stat xp', title: 'امتیاز' }, icon('bolt', 16, { tile: true }), h('span', { class: 'stat-n' }, faNum(s.xp))),
         h('span', { class: 'stat lvl', title: lv.title }, 'سطح ' + faNum(lv.level)));
       this.topEl.dataset.xp = s.xp;
       if (s.xp > prevXP && !Motion.calm()) {
@@ -188,7 +166,7 @@
       setTimeout(() => t.remove(), 1100);
     },
     badgeToast(b) {
-      const t = h('div', { class: 'badge-toast' }, h('span', { class: 'badge-toast-icon', text: b.icon }), h('div', {}, h('b', { text: 'نشان جدید: ' + b.title }), h('small', { text: b.desc })));
+      const t = h('div', { class: 'badge-toast' }, h('span', { class: 'badge-toast-icon' }, icon(b.icon)), h('div', {}, h('b', { text: 'نشان جدید: ' + b.title }), h('small', { text: b.desc })));
       document.getElementById('overlay').append(t);
       requestAnimationFrame(() => t.classList.add('in'));
       LL.Audio.sfx('win');
@@ -240,7 +218,7 @@
     },
     stars(n, total) {
       const w = h('span', { class: 'stars' });
-      for (let i = 0; i < (total || 3); i++) { const s = icon('star', 18); s.classList.add(i < n ? 'on' : 'off'); w.append(s); }
+      for (let i = 0; i < (total || 3); i++) { const s = icon('star', 0, { tone: 'b' }); s.classList.add(i < n ? 'on' : 'off'); w.append(s); }
       return w;
     },
     progress() {
@@ -255,7 +233,7 @@
     },
     skillTag(skill) {
       const m = LL.SKILL_META[skill];
-      return m ? h('span', { class: 'skill-tag', style: { '--c': m.color } }, h('span', { text: m.icon }), m.fa) : null;
+      return m ? h('span', { class: 'skill-tag', style: { '--c': m.color } }, LL.Icon(m.icon, 16), ' ' + m.fa) : null;
     },
     /** Pronunciation line: Latin respelling always, Persian letters when enabled in settings. */
     pron(v) {
@@ -270,7 +248,7 @@
       o = o || {};
       const card = h('div', { class: 'vocab-card' },
         h('div', { class: 'vocab-top' },
-          v.emoji ? h('span', { class: 'vocab-emoji', text: v.emoji }) : null,
+          h('span', { class: 'vocab-emoji' }, LL.Icon.word(v.w)),
           h('div', { class: 'vocab-word' },
             h('div', { class: 'word-line', dir: 'ltr' }, h('b', { class: 'w' }, v.w), v.pos ? h('span', { class: 'pos' }, v.pos) : null),
             this.pron(v)),

@@ -271,7 +271,7 @@
     },
 
     skillBreakdown(bySkill) {
-      return h('div', { class: 'skill-xp' }, LL.SKILLS.filter((k) => bySkill[k]).map((k) => h('span', { class: 'skill-chip', style: { '--c': LL.SKILL_META[k].color } }, LL.SKILL_META[k].icon + ' ' + LL.SKILL_META[k].fa, h('b', {}, '+' + faNum(bySkill[k])))));
+      return h('div', { class: 'skill-xp' }, LL.SKILLS.filter((k) => bySkill[k]).map((k) => h('span', { class: 'skill-chip', style: { '--c': LL.SKILL_META[k].color } }, LL.Icon(LL.SKILL_META[k].icon, 15), ' ' + LL.SKILL_META[k].fa, h('b', {}, '+' + faNum(bySkill[k])))));
     },
 
     finishLesson(sum) {

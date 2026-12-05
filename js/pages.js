@@ -190,7 +190,7 @@
         h('div', { class: 'hero-text' },
           h('p', { class: 'muted' }, greeting() + nameOf(s) + ' 👋'),
           h('h1', {}, next ? (active ? 'یه درس نیمه‌کاره داری!' : St.doneCount() ? 'ادامه بده:' : 'از ' + startStageName() + ' شروع کنیم؟') : 'همه‌ی درس‌ها تموم شد! 🎉'),
-          next ? h('div', { class: 'hero-lesson' }, stage ? h('span', { class: 'stage-pill' }, stage.emoji + ' ' + stage.title) : null, h('b', {}, next.title), h('span', { class: 'muted' }, faNum(next.minutes) + ' دقیقه')) : h('p', { class: 'muted' }, 'حالا فقط مرور و آزمایشگاه‌ها بمونده.'),
+          next ? h('div', { class: 'hero-lesson' }, stage ? h('span', { class: 'stage-pill' }, LL.Icon(stage.icon, 16), ' ' + stage.title) : null, h('b', {}, next.title), h('span', { class: 'muted' }, faNum(next.minutes) + ' دقیقه')) : h('p', { class: 'muted' }, 'حالا فقط مرور و آزمایشگاه‌ها بمونده.'),
           next ? h('button', { class: 'btn primary big', type: 'button', onclick: () => LL.Router.go('lesson/' + next.id + '/from/home') }, active ? 'ادامه‌ی درس' : St.isDone(next.id) ? 'یه بار دیگه این درس' : 'شروع درس', LL.icon('arrowL', 20)) : h('button', { class: 'btn primary big', type: 'button', onclick: () => LL.Router.go('path') }, 'مسیر یادگیری')),
         goalRing(St.xpToday(), St.goalXP())),
       h('section', { class: 'goal-line' }, h('span', {}, 'هدف امروز: ', h('b', {}, faNum(St.xpToday()) + ' / ' + faNum(St.goalXP()) + ' امتیاز')), bar.el),
@@ -202,7 +202,7 @@
       h('section', { class: 'card' }, h('h3', {}, 'چهار مهارت'), LL.SKILLS.map((k) => {
         const m = LL.SKILL_META[k], b = UI.progress();
         b.set(s.xpSkill[k] / skillMax);
-        return h('div', { class: 'skill-bar', style: { '--c': m.color } }, h('span', { class: 'skill-name' }, m.icon + ' ' + m.fa), b.el, h('span', { class: 'skill-val' }, faNum(s.xpSkill[k])));
+        return h('div', { class: 'skill-bar', style: { '--c': m.color } }, h('span', { class: 'skill-name' }, LL.Icon(m.icon, 16), ' ' + m.fa), b.el, h('span', { class: 'skill-val' }, faNum(s.xpSkill[k])));
       })),
       h('a', { class: 'card link-card', href: '#/daily' }, h('span', { class: 'link-ico' }, '📅'), h('div', { class: 'link-main' }, h('b', {}, 'برنامه‌ی امروز'), h('span', { class: 'muted' }, faNum(s.daily.lesson) + ' از ' + faNum(St.dailyGoalLessons()) + ' درس · ' + (due ? faNum(due) + ' کلمه برای مرور' : 'مروری در کار نیست') + (s.daily.lab ? ' · تمرین ✓' : ''))), LL.icon('arrowL', 20)),
       h('a', { class: 'card link-card', href: '#/speaking' }, h('span', { class: 'link-ico' }, '🎯'), h('div', { class: 'link-main' }, h('b', {}, 'تصحیح speaking'), h('span', { class: 'muted' }, LL.Speech.stats().attempts ? faNum(LL.Speech.stats().attempts) + ' بار صحبتت را تصحیح کردی' : 'بگو و بازخورد دقیق بگیر')), LL.icon('arrowL', 20)),
@@ -228,7 +228,7 @@
       levels.forEach((st) => {
         const p = St.stageProgress(st.id);
         map.append(h('a', { class: 'level-row' + (st.id === cur ? ' on' : ''), href: '#/path/' + st.id },
-          h('div', { class: 'level-badge' }, st.emoji),
+          h('div', { class: 'level-badge' }, LL.Icon(st.icon)),
           h('div', { class: 'level-main' },
             h('div', { class: 'level-top' }, h('b', {}, st.title), h('span', { class: 'muted small' }, faNum(p.done) + '/' + faNum(p.total))),
             h('div', { class: 'level-topics' }, st.topics.map((t) => h('span', { class: 'level-topic' }, t))))));
@@ -238,14 +238,14 @@
     const chips = h('div', { class: 'chips scroll' });
     D().stages.forEach((st) => {
       const p = St.stageProgress(st.id);
-      chips.append(h('a', { class: 'chip stage-chip' + (st.id === cur ? ' on' : '') + (p.done >= p.total && p.total ? ' full' : ''), href: '#/path/' + st.id }, st.emoji + ' ' + st.title, h('span', { class: 'chip-n' }, faNum(p.done) + '/' + faNum(p.total))));
+      chips.append(h('a', { class: 'chip stage-chip' + (st.id === cur ? ' on' : '') + (p.done >= p.total && p.total ? ' full' : ''), href: '#/path/' + st.id }, LL.Icon(st.icon, 16), ' ' + st.title, h('span', { class: 'chip-n' }, faNum(p.done) + '/' + faNum(p.total))));
     });
     view.append(chips);
     const st = D().stage[cur], p = St.stageProgress(cur);
     const bar = UI.progress();
     bar.set(p.done / Math.max(1, p.total));
     const passed = (S().exams || {})[cur];
-    view.append(h('div', { class: 'stage-head' }, h('div', { class: 'stage-emoji' }, st.emoji), h('div', {}, h('h2', {}, st.title), st.en ? h('div', { class: 'muted', dir: 'ltr' }, st.en) : null), h('div', { class: 'muted' }, faNum(p.done) + ' از ' + faNum(p.total) + ' درس')), bar.el);
+    view.append(h('div', { class: 'stage-head' }, h('div', { class: 'stage-emoji' }, LL.Icon(st.icon)), h('div', {}, h('h2', {}, st.title), st.en ? h('div', { class: 'muted', dir: 'ltr' }, st.en) : null), h('div', { class: 'muted' }, faNum(p.done) + ' از ' + faNum(p.total) + ' درس')), bar.el);
     if (Array.isArray(st.topics) && st.topics.length) view.append(h('div', { class: 'stage-topics' }, st.topics.map((t) => h('span', { class: 'stage-topic' }, t))));
     for (const u of st.units) {
       const lessons = u.all.map((id) => D().lesson[id]).filter(Boolean);
@@ -365,7 +365,7 @@
         LL.Store.markBlock('lab');
         LL.Audio.sfx('win');
         LL.Run.resultScreen(
-          h('div', { class: 'result-hero' }, h('div', { class: 'result-emoji' }, LL.SKILL_META[skill].icon), h('h2', {}, 'تمرین تموم شد!'), h('p', { class: 'result-sub' }, faNum(sum.pct) + '٪ دقت · ' + faNum(sum.total) + ' تمرین'), h('p', { class: 'result-xp' }, '+' + faNum(sum.xp), LL.icon('bolt', 18), ' امتیاز')),
+          h('div', { class: 'result-hero' }, h('div', { class: 'result-emoji' }, LL.Icon(LL.SKILL_META[skill].icon)), h('h2', {}, 'تمرین تموم شد!'), h('p', { class: 'result-sub' }, faNum(sum.pct) + '٪ دقت · ' + faNum(sum.total) + ' تمرین'), h('p', { class: 'result-xp' }, '+' + faNum(sum.xp), LL.icon('bolt', 18), ' امتیاز')),
           LL.Run.skillBreakdown(sum.bySkill),
           h('div', { class: 'result-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => LL.Router.go('lab/' + skill) }, 'یه تمرین دیگه', LL.icon('review', 18)), h('button', { class: 'btn ghost', type: 'button', onclick: () => LL.Router.go('lab') }, 'آزمایشگاه‌ها')));
       } });
@@ -375,7 +375,7 @@
     if (!known) view.append(UI.empty('🌱', 'اول چند درس انجام بده', 'وقتی درس‌ها رو تموم کنی، اینجا با همون کلمه‌ها برات تمرین ساخته می‌شه.', h('a', { class: 'btn primary', href: '#/path' }, 'برو سراغ درس‌ها')));
     view.append(h('div', { class: 'lab-grid' }, LL.SKILLS.map((k) => {
       const m = LL.SKILL_META[k];
-      return h('a', { class: 'lab-card', href: '#/lab/' + k, style: { '--c': m.color } }, h('span', { class: 'lab-ico' }, m.icon), h('b', {}, m.fa), h('span', { class: 'muted', dir: 'ltr' }, m.en), h('span', { class: 'lab-xp' }, faNum(S().xpSkill[k]) + ' امتیاز'));
+      return h('a', { class: 'lab-card', href: '#/lab/' + k, style: { '--c': m.color } }, h('span', { class: 'lab-ico' }, LL.Icon(m.icon)), h('b', {}, m.fa), h('span', { class: 'muted', dir: 'ltr' }, m.en), h('span', { class: 'lab-xp' }, faNum(S().xpSkill[k]) + ' امتیاز'));
     })));
     view.append(h('section', { class: 'card' }, h('h3', {}, 'هر آزمایشگاه چی تمرین می‌ده؟'), h('ul', { class: 'bullets' },
       h('li', {}, '🎧 شنیدن: ', 'شنیدن کلمه و جمله و پیدا کردن معنی، دیکته، درک مکالمه.'),
@@ -402,7 +402,7 @@
     const list = h('div', { class: 'dict-list' });
     const count = h('span', { class: 'muted' });
     const input = h('input', { class: 'search', type: 'search', placeholder: 'جستجو با انگلیسی یا فارسی…', lang: 'fa' });
-    const chips = h('div', { class: 'chips scroll' }, h('a', { class: 'chip' + (!stage ? ' on' : ''), href: '#/dict' }, 'همه'), D().stages.map((s) => h('a', { class: 'chip' + (s.id === stage ? ' on' : ''), href: '#/dict/' + s.id }, s.emoji + ' ' + s.title)));
+    const chips = h('div', { class: 'chips scroll' }, h('a', { class: 'chip' + (!stage ? ' on' : ''), href: '#/dict' }, 'همه'), D().stages.map((s) => h('a', { class: 'chip' + (s.id === stage ? ' on' : ''), href: '#/dict/' + s.id }, LL.Icon(s.icon, 16), ' ' + s.title)));
     const more = h('button', { class: 'btn ghost', type: 'button', onclick: () => { limit += 60; render(); } }, 'نمایش بیشتر');
     const render = () => {
       const ql = q.trim().toLowerCase(), qln = LL.norm(q);
@@ -411,7 +411,7 @@
       clear(list);
       all.slice(0, limit).forEach((v) => {
         const row = h('button', { class: 'dict-row', type: 'button', onclick: () => wordModal(v) },
-          h('span', { class: 'dict-emoji' }, v.emoji || '·'), h('span', { class: 'dict-w', dir: 'ltr' }, v.w), h('span', { class: 'dict-fa' }, v.fa), UI.speakBtn(v.say || v.w));
+          h('span', { class: 'dict-emoji' }, LL.Icon.word(v.w, 24)), h('span', { class: 'dict-w', dir: 'ltr' }, v.w), h('span', { class: 'dict-fa' }, v.fa), UI.speakBtn(v.say || v.w));
         list.append(row);
       });
       count.textContent = faNum(all.length) + ' کلمه';
@@ -443,7 +443,7 @@
     view.append(h('section', { class: 'card' }, h('h3', {}, 'مهارت‌ها'), LL.SKILLS.map((k) => {
       const m = LL.SKILL_META[k], b = UI.progress(), mx = Math.max(1, ...LL.SKILLS.map((x) => s.xpSkill[x]));
       b.set(s.xpSkill[k] / mx);
-      return h('div', { class: 'skill-bar', style: { '--c': m.color } }, h('span', { class: 'skill-name' }, m.icon + ' ' + m.fa), b.el, h('span', { class: 'skill-val' }, faNum(s.xpSkill[k])));
+      return h('div', { class: 'skill-bar', style: { '--c': m.color } }, h('span', { class: 'skill-name' }, LL.Icon(m.icon, 16), ' ' + m.fa), b.el, h('span', { class: 'skill-val' }, faNum(s.xpSkill[k])));
     })));
     // activity heatmap: 16 weeks, weeks start on Saturday
     const today = new Date();
@@ -456,8 +456,8 @@
       heat.append(h('i', { class: 'heat-cell l' + (xp ? Math.min(4, Math.ceil(xp / 60)) : 0), title: d.toLocaleDateString('fa-IR') + (xp ? ' · ' + faNum(xp) + ' امتیاز' : '') }));
     }
     view.append(h('section', { class: 'card' }, h('h3', {}, 'فعالیت ۱۶ هفته‌ی اخیر'), heat, h('div', { class: 'heat-legend' }, h('span', { class: 'muted small' }, 'کمتر'), [0, 1, 2, 3, 4].map((i) => h('i', { class: 'heat-cell l' + i })), h('span', { class: 'muted small' }, 'بیشتر'))));
-    const earned = Object.keys(s.badges).length, all = LL.BADGES.concat(D().stages.map((st) => ({ id: 'st-' + st.id, icon: st.emoji || '🏆', title: 'فاتح ' + st.title, desc: 'همه‌ی درس‌های این مرحله' })));
-    view.append(h('section', { class: 'card' }, h('h3', {}, 'نشان‌ها (' + faNum(earned) + ' از ' + faNum(all.length) + ')'), h('div', { class: 'badges' }, all.map((b) => h('div', { class: 'badge' + (s.badges[b.id] ? ' on' : ''), title: b.desc }, h('span', { class: 'badge-ico' }, b.icon), h('span', {}, b.title))))));
+    const earned = Object.keys(s.badges).length, all = LL.BADGES.concat(D().stages.map((st) => ({ id: 'st-' + st.id, icon: st.icon || 'trophy', title: 'فاتح ' + st.title, desc: 'همه‌ی درس‌های این مرحله' })));
+    view.append(h('section', { class: 'card' }, h('h3', {}, 'نشان‌ها (' + faNum(earned) + ' از ' + faNum(all.length) + ')'), h('div', { class: 'badges' }, all.map((b) => h('div', { class: 'badge' + (s.badges[b.id] ? ' on' : ''), title: b.desc }, h('span', { class: 'badge-ico' }, LL.Icon(b.icon)), h('span', {}, b.title))))));
   };
 
   /* ───────── settings ───────── */
@@ -555,7 +555,7 @@
     /* microphone */
     const micStat = h('span', { class: 'muted small' }, LL.Mic.supported ? '' : 'مرورگرت از ضبط صدا پشتیبانی نمی‌کنه.');
     const micBtn = h('button', { class: 'btn ghost', type: 'button' }, '🎤 تست میکروفون');
-    micBtn.addEventListener('click', async () => { micStat.textContent = 'در حال ضبط… چیزی بگو!'; const r = await LL.Mic.check(); micStat.textContent = r.ok ? '✅ میکروفون کار می‌کنه' : '❌ ' + (r.error || 'کار نکرد'); });
+    micBtn.addEventListener('click', async () => { LL.setRich(micStat, 'در حال ضبط… چیزی بگو!'); const r = await LL.Mic.check(); LL.setRich(micStat, r.ok ? '✅ میکروفون کار می‌کنه' : '❌ ' + (r.error || 'کار نکرد')); });
     view.append(h('section', { class: 'card' }, h('h3', {}, '🎤 میکروفون'),
       row('تست', h('div', { class: 'col' }, micBtn, micStat), 'برای تمرین حرف زدن، یک بار اجازه‌ی میکروفون رو باید بدی.')));
     /* lan sync */
@@ -680,7 +680,7 @@
       upState.append(h('div', {}, h('b', {}, 'نسخه‌ی نصب‌شده: ' + faNum(st.installed) + (st.code ? ' (' + faNum(st.code) + ')' : ''))));
       if (st.newer) {
         upState.append(h('div', { class: 'update-new' }, '🎉 نسخه‌ی ' + faNum(st.latest.version) + ' آماده‌ست'));
-        upBtn.textContent = U.isAndroid() ? '⬇️ دانلود و نصب به‌روزرسانی' : '⬆️ به‌روزرسانی همین حالا';
+        LL.setRich(upBtn, U.isAndroid() ? '⬇️ دانلود و نصب به‌روزرسانی' : '⬆️ به‌روزرسانی همین حالا');
       } else if (st.latest) {
         upState.append(h('div', { class: 'muted small' }, 'لینگولب به‌روز است ✅'));
         upBtn.textContent = 'بررسی دوباره';

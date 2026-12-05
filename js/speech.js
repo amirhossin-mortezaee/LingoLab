@@ -618,9 +618,9 @@
       busy = true;
       if (wbtn) wbtn.disabled = true;
       btn.classList.add('on');
-      btn.textContent = '⏹ توقف';
+      LL.setLabel(btn, 'stop', 'توقف');
       live.textContent = '';
-      status.textContent = multi ? '🎧 گوش می‌دهم… کلمه‌ها را با مکث کوتاه بگو.' : '🎧 گوش می‌دهم… واضح و کمی بلندتر بگو.';
+      LL.setRich(status, multi ? '🎧 گوش می‌دهم… کلمه‌ها را با مکث کوتاه بگو.' : '🎧 گوش می‌دهم… واضح و کمی بلندتر بگو.');
       try {
         const r = await recognize({
           text: target,
@@ -630,9 +630,9 @@
             live.textContent = t || '';
             if (multi && t) {
               const n = best(target, [t]).missing;
-              status.textContent = n
+              LL.setRich(status, n
                 ? '🎧 گوش می‌دهم… ' + (LL.faNum ? LL.faNum(parts.length - n) : parts.length - n) + ' از ' + (LL.faNum ? LL.faNum(parts.length) : parts.length) + ' کلمه'
-                : '🎧 همه را شنیدم؛ ادامه بده…';
+                : '🎧 همه را شنیدم؛ ادامه بده…');
             }
           }
         });
@@ -646,7 +646,7 @@
         live.textContent = '';
         if (wbtn) wbtn.disabled = false;
         btn.classList.remove('on');
-        btn.textContent = '🎤 بگو تا تصحیح کنم';
+        LL.setLabel(btn, 'mic', 'بگو تا تصحیح کنم');
       }
     }
 
@@ -671,9 +671,9 @@
         if (at < parts.length) {
           current.textContent = parts[at];
           mic.disabled = false;
-          mic.textContent = '🎤 این کلمه را بگو';
+          LL.setLabel(mic, 'mic', 'این کلمه را بگو');
         } else {
-          current.textContent = '✅ ' + (LL.faNum ? LL.faNum(parts.length) : parts.length) + ' از ' + (LL.faNum ? LL.faNum(parts.length) : parts.length);
+          LL.setRich(current, '✅ ' + (LL.faNum ? LL.faNum(parts.length) : parts.length) + ' از ' + (LL.faNum ? LL.faNum(parts.length) : parts.length));
           mic.disabled = true;
           mic.textContent = 'تمام شد';
         }
@@ -685,8 +685,8 @@
         if (!available()) { note.textContent = errText(nativeBridge() ? 'native-unavailable' : 'unsupported'); return; }
         wbusy = true;
         mic.disabled = true;
-        mic.textContent = '⏹ در حال گوش دادن…';
-        note.textContent = '🎧 فقط «' + parts[at] + '» را بگو.';
+        LL.setLabel(mic, 'stop', 'در حال گوش دادن…');
+        LL.setRich(note, '🎧 فقط «' + parts[at] + '» را بگو.');
         live.textContent = '';
         LL.Audio.stop();
         try {
@@ -700,7 +700,7 @@
           if (a.score >= 50) {
             heard[at] = a.heard || parts[at];
             at++;
-            note.textContent = '✅ آفرین!';
+            LL.setRich(note, '✅ آفرین!');
             if (LL.Audio.sfx) LL.Audio.sfx('ok');
           } else {
             note.textContent = 'دوباره؛ «' + parts[at] + '» را واضح‌تر و بلندتر بگو.';
@@ -795,7 +795,9 @@
 
     btn.addEventListener('click', start);
     if (wbtn) wbtn.addEventListener('click', openWords);
-    box.append(head, guide, hint, btn, wbtn, status, live, out);
+    box.append(head, guide, hint, btn);
+    if (wbtn) box.append(wbtn);
+    box.append(status, live, out);
     return box;
   }
 

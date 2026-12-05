@@ -1119,3 +1119,173 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [data-depth] { transform: none; }
 }
+
+/* ───────── 3D icon system ─────────
+   Every emoji in the UI is replaced by a vector glyph on a soft, rounded
+   "app icon" tile (iOS style): a gentle vertical gradient, a hairline top
+   highlight and a short cast shadow. No gloss sweep, no thick lip.
+   Word illustrations use a letter tile in the same style. */
+.t-a { --t1: #ffbe5c; --t2: #ef7a22; }
+.t-b { --t1: #ffd66b; --t2: #e39a06; }
+.t-c { --t1: #8fb0ff; --t2: #4468e8; }
+.t-d { --t1: #f8a0d4; --t2: #d13c9c; }
+.t-e { --t1: #7ad8f7; --t2: #1b96c4; }
+.t-f { --t1: #86e3ae; --t2: #1f9e5b; }
+.t-g { --t1: #ffa3a3; --t2: #cf3535; }
+.t-h { --t1: #b7bcd8; --t2: #666d95; }
+
+.ic3d {
+  --ic-size: 1.2em;
+  width: var(--ic-size);
+  height: var(--ic-size);
+  border-radius: 23%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  vertical-align: -.22em;
+  color: #fff;
+  background: linear-gradient(180deg, var(--t1, #b7bcd8), var(--t2, #666d95));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    inset 0 -1px 1px rgba(0, 0, 0, .12),
+    0 4px 9px -5px rgba(10, 14, 35, .7);
+}
+.ic3d svg { position: relative; z-index: 1; width: 60%; height: 60%; display: block; }
+.ic3d:not(.plain).lg svg { width: 58%; height: 58%; }
+
+/* bare glyphs keep their context colour and get an extruded edge */
+.ic3d.plain {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  vertical-align: -.18em;
+}
+.ic3d.plain::after { display: none; }
+.ic3d.plain svg {
+  width: var(--ic-size);
+  height: var(--ic-size);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .35)) drop-shadow(0 2px 2px rgba(20, 22, 52, .32));
+}
+[data-theme="dark"] .ic3d.plain svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .18)) drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+
+/* containers that used to hold an emoji now hold a tile */
+.page-icon, .link-ico, .stat-ico, .stage-emoji, .level-badge, .dict-emoji,
+.vocab-emoji, .empty-icon, .result-emoji, .inter-emoji, .fb-icon, .daily-ico,
+.badge-ico, .speech-ico, .badge-toast-icon, .update-strip-ico {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: auto;
+  height: auto;
+  font-size: 0;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.page-icon .ic3d { --ic-size: 38px !important; }
+.link-ico .ic3d { --ic-size: 32px !important; }
+.stat-ico .ic3d { --ic-size: 24px !important; }
+.stage-emoji .ic3d { --ic-size: 42px !important; }
+.level-badge .ic3d { --ic-size: 36px !important; }
+.dict-emoji .ic3d { --ic-size: 26px !important; }
+.empty-icon .ic3d { --ic-size: 48px !important; }
+.result-emoji .ic3d { --ic-size: 60px !important; }
+.inter-emoji .ic3d { --ic-size: 56px !important; }
+.daily-ico .ic3d { --ic-size: 32px !important; }
+.badge-ico .ic3d { --ic-size: 36px !important; }
+.speech-ico .ic3d { --ic-size: 22px !important; }
+.badge-toast-icon .ic3d { --ic-size: 30px !important; }
+.fb-icon .ic3d { --ic-size: 26px !important; }
+.update-strip-ico .ic3d { --ic-size: 28px !important; }
+.lab-ico .ic3d { --ic-size: 34px !important; }
+.stage-pill .ic3d, .chip .ic3d, .stage-chip .ic3d { --ic-size: 16px !important; }
+.skill-name .ic3d, .skill-chip .ic3d { --ic-size: 17px !important; }
+.tab .ic3d { --ic-size: 26px !important; }
+
+/* letter tile used for a word's picture */
+.w-tile {
+  --wt-size: 40px;
+  width: var(--wt-size);
+  height: var(--wt-size);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 23%;
+  font: 900 calc(var(--wt-size) * .46)/1 'Segoe UI', Arial, sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .16);
+  background: linear-gradient(180deg, var(--t1, #b7bcd8), var(--t2, #666d95));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    inset 0 -1px 1px rgba(0, 0, 0, .12),
+    0 4px 9px -5px rgba(10, 14, 35, .7);
+  position: relative;
+}
+.vocab-emoji .w-tile { --wt-size: 46px; }
+
+/* small inline icons should not inflate line-height */
+.speech-guide .ic3d, .bullets .ic3d, .toast .ic3d, .muted .ic3d { --ic-size: 1.1em; }
+/* at chip/small sizes the glyph needs a little more room to stay legible */
+.stage-pill .ic3d svg, .chip .ic3d svg, .stage-chip .ic3d svg,
+.skill-name .ic3d svg, .skill-chip .ic3d svg,
+.speech-guide .ic3d svg, .bullets .ic3d svg, .toast .ic3d svg, .muted .ic3d svg { width: 66%; height: 66%; }
+
+/* rating stars keep their on/off state on a 3D tile */
+.stars { display: inline-flex; gap: 3px; align-items: center; }
+.stars .ic3d { --ic-size: 18px; }
+.stars .ic3d.off { filter: grayscale(1); opacity: .34; box-shadow: none; }
+.result-hero .stars .ic3d { --ic-size: 32px; }
+.row-end .stars .ic3d { --ic-size: 14px; }
+.result-hero .stars .ic3d svg { width: 60%; height: 60%; }
+.row-end .stars .ic3d svg { width: 66%; height: 66%; }
+.btn .ic3d, .pill-btn .ic3d {
+  --ic-size: 1.15em;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  color: inherit;
+  background: none !important;
+  box-shadow: none !important;
+}
+.btn .ic3d svg, .pill-btn .ic3d svg { width: 1.15em; height: 1.15em; }
+.speech-listen .ic3d, .swm-mic .ic3d, .rec-btn .ic3d { --ic-size: 26px; }
+.play-big .ic3d { --ic-size: 24px; }
+/* inside audio / icon buttons the glyph is bare, so no tile sits in a tile */
+.speak .ic3d, .icon-btn .ic3d, .rec-btn .ic3d, .play-big .ic3d,
+.speech-listen .ic3d, .swm-mic .ic3d {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  color: inherit;
+  background: none !important;
+  box-shadow: none !important;
+}
+.speak .ic3d svg, .icon-btn .ic3d svg, .rec-btn .ic3d svg, .play-big .ic3d svg,
+.speech-listen .ic3d svg, .swm-mic .ic3d svg { width: var(--ic-size); height: var(--ic-size); }
+
+/* trailing disclosure chevrons stay bare, iOS-list style */
+.link-card > .ic3d, .list-row > .ic3d {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  color: var(--muted);
+  background: none !important;
+  box-shadow: none !important;
+}
+.link-card > .ic3d svg, .list-row > .ic3d svg { width: var(--ic-size); height: var(--ic-size); }
+
+[data-theme="dark"] .ic3d:not(.plain),
+[data-theme="dark"] .w-tile {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    inset 0 -1px 1px rgba(0, 0, 0, .18),
+    0 5px 12px -6px rgba(0, 0, 0, .85);
+}

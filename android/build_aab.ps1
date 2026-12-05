@@ -13,8 +13,8 @@ $sdk   = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCA
 $bt    = (Get-ChildItem (Join-Path $sdk 'build-tools') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $plat  = (Get-ChildItem (Join-Path $sdk 'platforms') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $androidJar = Join-Path $plat 'android.jar'
-$verCode = 10500
-$verName = '1.5.0'
+$verCode = 10501
+$verName = '1.5.1'
 $minSdk  = 23
 $targetSdk = 36
 
@@ -33,7 +33,7 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy project failed: $LASTEXITCODE" }
 # 2. Stage the web app exactly as it is on disk.
 $www = Join-Path $stage 'assets\www'
 New-Item -ItemType Directory -Force $www | Out-Null
-robocopy $app $www /E /XD (Join-Path $app 'tools') (Join-Path $app 'dist') (Join-Path $app 'android') (Join-Path $app '.zcode') (Join-Path $app '.git') /XF _bot.js _mobile.html *.cmd README.md .gitignore .nojekyll /NFL /NDL /NJH /NJS | Out-Null
+robocopy $app $www /E /XD (Join-Path $app 'tools') (Join-Path $app 'dist') (Join-Path $app 'android') (Join-Path $app '.zcode') (Join-Path $app '.git') (Join-Path $app 'docs') /XF _bot.js _mobile.html *.cmd README.md .gitignore .nojekyll /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy assets failed: $LASTEXITCODE" }
 
 # 3. Resources + manifest in protobuf format (what an AAB module needs).
