@@ -1,0 +1,759 @@
+apple | سیب
+ball | توپ
+cat | گربه
+dog | سگ
+egg | تخم‌مرغ
+fish | ماهی
+goat | بز
+hat | کلاه
+juice | آبمیوه
+kite | بادبادک
+lion | شیر
+moon | ماه
+nose | بینی
+pizza | پیتزا
+sun | خورشید
+tiger | ببر
+queen | ملکه
+rain | باران
+van | ون
+watermelon | هندوانه
+box | جعبه
+yogurt | ماست
+zebra | گورخر
+umbrella | چتر
+vowel | حرف صدادار
+consonant | حرف بی‌صدادار
+one | یک
+two | دو
+three | سه
+four | چهار
+five | پنج
+six | شش
+seven | هفت
+eight | هشت
+nine | نه
+ten | ده
+@ | اَت — در ایمیل‌ها
+dot | نقطه
+dad | بابا
+fall | افتادن
+ask | پرسیدن
+sad | ناراحت
+type | تایپ کردن
+write | نوشتن
+you | تو
+toy | اسباب‌بازی
+power | قدرت
+bank | بانک
+man | مرد
+fan | پنکه / هوادار
+cab | تاکسی
+bed | تخت
+ship | کشتی
+hot | داغ
+cup | فنجان
+bus | اتوبوس
+map | نقشه
+red | قرمز
+pig | خوک
+top | بالا
+net | تور
+big | بزرگ
+bat | چوب بیسبال / خفاش
+can | قوطی / می‌توانم
+pan | ماهیتابه
+hop | جست‌وخیز
+mop | گردگیر
+banana | موز
+sofa | مبل
+about | درباره
+the | حرف تعریف the
+pen | خودکار
+gap | شکاف
+bag | کیف
+key | کلید
+game | بازی
+zoo | باغ‌وحش
+leaf | برگ
+chair | صندلی
+think | فکر کردن
+this | این
+ring | انگشتر
+phone | تلفن
+white | سفید
+duck | اردک
+photo | عکس
+quick | سریع
+stop | توقف
+star | ستاره
+blue | آبی
+fly | پرواز
+tree | درخت
+friend | دوست
+cape | شنل
+hope | امید
+tube | لوله
+note | یادداشت
+name | اسم
+see | دیدن
+meat | گوشت
+day | روز
+play | بازی کردن
+boat | قایق
+snow | برف
+food | غذا
+book | کتاب
+good | خوب
+car | ماشین
+park | پارک
+bird | پرنده
+girl | دختر
+nurse | پرستار
+horse | اسب
+coin | سکه
+boy | پسر
+house | خانه
+cow | گاو
+down | پایین
+knife | چاقو
+know | دانستن
+wrong | غلط
+lamb | بره
+night | شب
+high | بلند
+monkey | میمون
+animal | حیوان
+computer | رایانه
+family | خانواده
+table | میز
+happy | خوشحال
+window | پنجره
+tomorrow | فردا
+today | امروز
+cats | گربه‌ها
+dogs | سگ‌ها
+watches | تماشا می‌کند
+played | بازی کرد
+stopped | متوقف شد
+wanted | خواست
+wanna | می‌خواهم به … (want to)
+gonna | خواهم … (going to)
+gotta | باید … (got to)
+lemme | بگذار … (let me)
+time | زمان
+hello | سلام
+hi | سلام (خودمانی)
+good morning | صبح بخیر
+good afternoon | بعدازظهر بخیر
+goodbye | خداحافظ
+please | لطفاً
+thank you | ممنون
+sorry | ببخشید
+first name | نام کوچک
+last name | نام خانوادگی
+teacher | معلم
+student | دانش‌آموز، دانشجو
+meet | آشنا شدن، ملاقات کردن
+nice | خوب، قشنگ
+iran | ایران
+iranian | ایرانی
+england | انگلستان
+english | انگلیسی
+america | آمریکا
+american | آمریکایی
+turkey | ترکیه
+turkish | ترکی
+that | آن (دور)
+these | این‌ها
+those | آن‌ها
+door | در
+child | کودک
+woman | زن
+city | شهر
+green | سبز
+yellow | زرد
+black | سیاه
+small | کوچک
+mother | مادر
+father | پدر
+sister | خواهر
+brother | برادر
+son | پسر (فرزند)
+daughter | دختر (فرزند)
+parents | والدین
+have | داشتن
+has | دارد (برای he/she/it)
+bike | دوچرخه
+school | مدرسه
+home | خانه
+shop | فروشگاه
+street | خیابان
+in | داخلِ
+on | روی
+under | زیرِ
+room | اتاق
+picture | تصویر، عکس
+plant | گیاه
+wall | دیوار
+there | آنجا / هست
+monday | دوشنبه
+friday | جمعه
+sunday | یکشنبه
+month | ماه (تقویمی)
+year | سال
+spring | بهار
+summer | تابستان
+winter | زمستان
+o’clock | سرِ ساعت (دقیق)
+half | نیم
+hour | ساعت (مدت)
+minute | دقیقه
+clock | ساعت دیواری
+early | زود
+late | دیر
+bread | نان
+rice | برنج
+milk | شیر
+water | آب
+tea | چای
+cheese | پنیر
+coffee | قهوه
+swim | شنا کردن
+run | دویدن
+cook | آشپزی کردن
+drive | رانندگی کردن
+sing | آواز خواندن
+dance | رقصیدن
+ride | سوار شدن (دوچرخه…)
+am | هستم
+is | است
+are | هستید / هستند
+yes | بله
+no | نه
+ready | آماده
+question | سؤال
+answer | جواب
+how are you? | چطوری؟
+fine, thanks. | خوبم، ممنون.
+excuse me | ببخشید (برای جلب توجه)
+you are welcome | خواهش می‌کنم
+see you later | بعداً می‌بینمت
+have a nice day | روز خوبی داشته باشی
+nice to meet you | از آشنایی خوشحالم
+i am sorry | متأسفم / ببخشید
+work | کار کردن
+live | زندگی کردن
+study | درس خواندن
+like | دوست داشتن
+every day | هر روز
+teach | درس دادن
+watch | تماشا کردن
+go | رفتن
+finish | تمام کردن
+drink | نوشیدن
+sometimes | گاهی
+need | نیاز داشتن
+want | خواستن
+help | کمک کردن
+always | همیشه
+usually | معمولاً
+often | اغلب
+never | هرگز
+half past | نیم ساعت بعد از
+doctor | پزشک
+driver | راننده
+engineer | مهندس
+give | دادن
+tell | گفتن
+buy | خریدن
+gift | هدیه
+tall | قدبلند
+short | کوتاه / قدکوتاه
+young | جوان
+friendly | خوش‌برخورد
+kind | مهربان
+funny | بامزه
+new | نو
+old | قدیمی
+pet | حیوان خانگی
+cousin | پسرخاله / دخترخاله
+speak | صحبت کردن
+borrow | قرض گرفتن
+glass | لیوان
+kitchen | آشپزخانه
+bedroom | اتاق خواب
+garden | باغ / حیاط
+flat | آپارتمان
+fridge | یخچال
+lamp | چراغ
+mirror | آینه
+cupboard | کابینت
+towel | حوله
+hospital | بیمارستان
+near | نزدیک
+turn | پیچیدن
+train | قطار
+taxi | تاکسی
+plane | هواپیما
+ticket | بلیت
+station | ایستگاه
+bottle | بطری
+hungry | گرسنه
+money | پول
+people | مردم
+much | زیاد (غیرقابل‌شمارش)
+many | زیاد (قابل‌شمارش)
+price | قیمت
+cheap | ارزان
+expensive | گران
+size | اندازه
+colour | رنگ
+try | امتحان کردن (پوشیدن)
+menu | منو
+waiter | گارسون
+order | سفارش دادن
+chicken | مرغ
+bill | صورت‌حساب
+love | عاشق بودن
+hate | متنفر بودن
+enjoy | لذت بردن
+music | موسیقی
+film | فیلم
+sport | ورزش
+clean | تمیز کردن
+read | خواندن
+wear | پوشیدن
+sleep | خوابیدن
+wait | منتظر ماندن
+listen | گوش دادن
+talk | صحبت کردن
+now | الان
+right now | همین حالا
+at the moment | در این لحظه
+sunny | آفتابی
+rainy | بارانی
+cold | سرد
+jacket | کاپشن، ژاکت
+shoes | کفش‌ها
+dress | پیراهن زنانه
+was | بود (مفرد)
+were | بودند (جمع)
+yesterday | دیروز
+last night | دیشب
+tired | خسته
+busy | شلوغ، پرمشغله
+walked | راه رفت
+watched | تماشا کرد
+studied | درس خواند
+visited | دیدار کرد
+cooked | آشپزی کرد
+cleaned | تمیز کرد
+helped | کمک کرد
+did | انجام داد (کمکی)
+didn’t | انجام نداد
+last week | هفته‌ی پیش
+ago | پیش
+weekend | آخر هفته
+morning | صبح
+afternoon | بعدازظهر
+evening | عصر
+restaurant | رستوران
+first | اول
+finally | در آخر
+open | باز کردن
+close | بستن
+sit | نشستن
+stand | ایستادن
+look | نگاه کردن
+at | در (ساعت)
+bigger | بزرگ‌تر
+smaller | کوچک‌تر
+faster | سریع‌تر
+older | مسن‌تر
+younger | جوان‌تر
+more expensive | گران‌تر
+cheaper | ارزان‌تر
+hotel | هتل
+reservation | رزرو
+breakfast | صبحانه
+airport | فرودگاه
+luggage | چمدان و بار
+went | رفت (گذشته‌ی go)
+saw | دید (گذشته‌ی see)
+ate | خورد (گذشته‌ی eat)
+had | داشت (گذشته‌ی have)
+took | برداشت (گذشته‌ی take)
+bought | خرید (گذشته‌ی buy)
+brought | آورد (گذشته‌ی bring)
+thought | فکر کرد (گذشته‌ی think)
+taught | درس داد (گذشته‌ی teach)
+found | پیدا کرد (گذشته‌ی find)
+gave | داد (گذشته‌ی give)
+watching | تماشا کردن
+raining | باریدن
+sleeping | خوابیدن
+driving | رانندگی کردن
+waiting | منتظر ماندن
+walking | قدم زدن
+when | وقتی که
+while | در حالی که
+started | شروع شد
+suddenly | ناگهان
+heard | شنید
+born | متولد شد
+grew up | بزرگ شد
+became | شد
+married | ازدواج کرد
+moved | نقل مکان کرد
+famous | مشهور
+next week | هفته‌ی آینده
+plan | برنامه
+visit | دیدن کردن
+travel | سفر کردن
+stay | ماندن
+will | خواهد (آینده)
+won’t | نخواهد
+probably | احتمالاً
+soon | به‌زودی
+later | بعداً
+meeting | ملاقات، جلسه
+flight | پرواز
+appointment | قرار (با پزشک و…)
+leaving | در حال ترک کردن
+arriving | در حال رسیدن
+tonight | امشب
+holiday | تعطیلات
+pack | بستن چمدان
+beach | ساحل
+mountain | کوه
+guide | راهنما
+ever | تا حالا
+been | بوده (p.p. be)
+eaten | خورده (p.p. eat)
+seen | دیده (p.p. see)
+tried | امتحان کرده
+just | همین الان
+already | قبلاً
+yet | هنوز
+finished | تمام کرده
+arrived | رسیده
+for | به مدت
+since | از زمانِ
+lived | زندگی کرده
+worked | کار کرده
+known | شناخته
+years | سال‌ها
+abroad | خارج از کشور
+recently | اخیراً
+trip | سفر (کوتاه)
+experience | تجربه
+fast | سریع
+slow | کند
+comfortable | راحت
+crowded | شلوغ
+modern | مدرن
+popular | محبوب
+dangerous | خطرناک
+delicious | خوشمزه
+ancient | باستانی
+noisy | پرصدا
+peaceful | آرام
+same | یکسان
+different | متفاوت
+similar | شبیه
+twice | دو برابر
+exactly | دقیقاً
+average | متوسط
+too | بیش از حد
+enough | به‌اندازه‌ی کافی
+heavy | سنگین
+should | بهتر است، باید
+shouldn’t | بهتر است نه
+advice | نصیحت
+rest | استراحت کردن
+worry | نگران بودن
+must | باید (اجبار)
+mustn’t | نباید (ممنوع)
+seat belt | کمربند ایمنی
+rule | قانون
+allowed | مجاز
+have to | باید (اجبار بیرونی)
+has to | باید (برای he/she)
+overtime | اضافه‌کاری
+uniform | یونیفرم
+deadline | مهلت
+could | می‌توانست / می‌شود
+couldn’t | نمی‌توانست
+polite | مؤدب
+favour | لطف
+decide | تصمیم گرفتن
+get up | از خواب بیدار شدن
+turn on | روشن کردن
+turn off | خاموش کردن
+look for | دنبال چیزی گشتن
+give up | تسلیم شدن
+look after | مراقبت کردن
+find out | فهمیدن، کشف کردن
+put on | پوشیدن
+take off | درآوردن
+come back | برگشتن
+go on | ادامه دادن
+truth | حقیقت
+taste | مزه دادن / چشیدن
+own | داشتن (مالک بودن)
+career | حرفه، مسیر شغلی
+exam | امتحان
+result | نتیجه
+news | خبر
+deliver | ØªØ­ÙˆÛŒÙ„ Ø¯Ø§Ø¯Ù†
+repair | ØªØ¹Ù…ÛŒØ± Ú©Ø±Ø¯Ù†
+publish | Ù…Ù†ØªØ´Ø± Ú©Ø±Ø¯Ù†
+employ | Ø§Ø³ØªØ®Ø¯Ø§Ù… Ú©Ø±Ø¯Ù†
+manufacture | ØªÙˆÙ„ÛŒØ¯ Ú©Ø±Ø¯Ù†
+harvest | Ø¨Ø±Ø¯Ø§Ø´Øª Ú©Ø±Ø¯Ù†
+translate | ØªØ±Ø¬Ù…Ù‡ Ú©Ø±Ø¯Ù†
+export | ØµØ§Ø¯Ø± Ú©Ø±Ø¯Ù†
+invent | Ø§Ø®ØªØ±Ø§Ø¹ Ú©Ø±Ø¯Ù†
+discover | Ú©Ø´Ù Ú©Ø±Ø¯Ù†
+destroy | Ù†Ø§Ø¨ÙˆØ¯ Ú©Ø±Ø¯Ù†
+construct | Ø³Ø§Ø®ØªÙ†
+announce | Ø§Ø¹Ù„Ø§Ù… Ú©Ø±Ø¯Ù†
+complete | ØªÚ©Ù…ÛŒÙ„ Ú©Ø±Ø¯Ù†
+postpone | Ø¨Ù‡ ØªØ¹ÙˆÛŒÙ‚ Ø§Ù†Ø¯Ø§Ø®ØªÙ†
+rebuild | Ø¨Ø§Ø²Ø³Ø§Ø²ÛŒ Ú©Ø±Ø¯Ù†
+require | Ù†ÛŒØ§Ø² Ø¯Ø§Ø´ØªÙ† / Ø§Ù„Ø²Ø§Ù… Ú©Ø±Ø¯Ù†
+permit | Ø§Ø¬Ø§Ø²Ù‡ Ø¯Ø§Ø¯Ù†
+forbid | Ù…Ù…Ù†ÙˆØ¹ Ú©Ø±Ø¯Ù†
+protect | Ù…Ø­Ø§ÙØ¸Øª Ú©Ø±Ø¯Ù†
+handle | Ø¬Ø§Ø¨Ù‡â€ŒØ¬Ø§ Ú©Ø±Ø¯Ù† / Ø±Ø³ÛŒØ¯Ú¯ÛŒ Ú©Ø±Ø¯Ù†
+recycle | Ø¨Ø§Ø²ÛŒØ§ÙØª Ú©Ø±Ø¯Ù†
+install | Ù†ØµØ¨ Ú©Ø±Ø¯Ù†
+lock | Ù‚ÙÙ„ Ú©Ø±Ø¯Ù†
+mention | Ø§Ø´Ø§Ø±Ù‡ Ú©Ø±Ø¯Ù†
+explain | ØªÙˆØ¶ÛŒØ­ Ø¯Ø§Ø¯Ù†
+admit | Ø§Ø¹ØªØ±Ø§Ù Ú©Ø±Ø¯Ù†
+claim | Ø§Ø¯Ø¹Ø§ Ú©Ø±Ø¯Ù†
+deny | Ø§Ù†Ú©Ø§Ø± Ú©Ø±Ø¯Ù†
+warn | Ù‡Ø´Ø¯Ø§Ø± Ø¯Ø§Ø¯Ù†
+promise | Ù‚ÙˆÙ„ Ø¯Ø§Ø¯Ù†
+wonder | Ú©Ù†Ø¬Ú©Ø§Ùˆ Ø¨ÙˆØ¯Ù† / ØªØ¹Ø¬Ø¨ Ú©Ø±Ø¯Ù†
+inquire | Ù¾Ø±Ø³â€ŒÙˆØ¬Ùˆ Ú©Ø±Ø¯Ù†
+whether | Ø¢ÛŒØ§ (Ø¨Ø±Ø§ÛŒ Ø§Ù†ØªØ®Ø§Ø¨ Ø¯Ùˆ Ø­Ø§Ù„Øª)
+reply | Ù¾Ø§Ø³Ø® Ø¯Ø§Ø¯Ù†
+confirm | ØªØ£ÛŒÛŒØ¯ Ú©Ø±Ø¯Ù†
+suggest | Ù¾ÛŒØ´Ù†Ù‡Ø§Ø¯ Ø¯Ø§Ø¯Ù†
+refuse | Ø§Ù…ØªÙ†Ø§Ø¹ Ú©Ø±Ø¯Ù†
+arrive | رسیدن
+leave | ترک کردن
+realise | متوجه شدن
+forget | فراموش کردن
+lucky | خوش‌شانس
+meanwhile | در این میان
+notice | متوجه شدن
+chase | دنبال کردن
+escape | فرار کردن
+used to | در گذشته عادت داشتن
+be used to | به چیزی عادت داشتن
+habit | عادت
+village | روستا
+traffic | ترافیک
+will be | خواهد بود
+flying | در حال پرواز
+this time | این موقع
+will have | خواهد داشت (کامل)
+by | تا (زمانی)
+move | نقل مکان کردن
+timetable | جدول زمانی
+depart | حرکت کردن (قطار/پرواز)
+arrange | ترتیب دادن
+on time | سر وقت
+free | آزاد، خالی
+if | اگر
+unless | مگر اینکه
+heat | گرم کردن
+boil | جوشیدن
+would | می‌خواستم / می‌کردم
+imagine | تصور کردن
+millionaire | میلیونر
+anywhere | هر جایی
+apologise | عذرخواهی کردن
+decision | تصمیم
+would have | می‌کرد (در گذشته)
+miss | از دست دادن
+regret | پشیمانی
+mistake | اشتباه
+earlier | زودتر
+chance | فرصت
+wish | آرزو کردن
+if only | ای کاش
+fluently | روان
+instead | به‌جایش
+shout | فریاد زدن
+patience | صبر
+as long as | به شرطی که
+in case | محض احتیاط
+quiet | ساکت
+otherwise | وگرنه
+remind | یادآوری کردن
+say | گفتن (چیزی)
+must be | حتماً هست
+can’t be | حتماً نیست
+might be | شاید باشد
+asleep | خواب
+reason | دلیل
+should have | بهتر بود
+shouldn’t have | بهتر بود نه
+waste | هدر دادن
+prepare | آماده شدن
+careful | مراقب
+had to | مجبور بود
+didn’t have to | لازم نبود
+needn’t have | لازم نبود (ولی شد)
+pay | پرداخت کردن
+necessary | ضروری
+abstract | چکیده
+findings | یافته‌ها
+methodology | روش‌شناسی
+evidence | شواهد
+significant | معنادار، قابل‌توجه
+conclude | نتیجه گرفتن
+apparently | ظاهراً
+tend to | گرایش داشتن به
+likely | احتمالاً
+assume | فرض کردن
+indicate | نشان دادن
+limitation | محدودیت
+paraphrase | بازنویسی کردن
+summary | خلاصه
+synonym | مترادف
+convey | رساندن (معنی)
+accurate | دقیق
+retain | حفظ کردن
+approach | رویکرد
+establish | پایه‌گذاری کردن
+assess | ارزیابی کردن
+derive | استخراج کردن
+constitute | تشکیل دادن
+considerable | قابل‌توجه
+break the ice | یخ مجلس را آب کردن
+on the same page | هم‌نظر بودن
+get the hang of it | راه‌اش را یاد گرفتن
+cut corners | از سر و ته کار زدن
+hit the ground running | سریع و آماده شروع کردن
+make progress | پیشرفت کردن
+take responsibility | مسئولیت پذیرفتن
+pay attention | توجه کردن
+draw a conclusion | نتیجه گرفتن
+bear in mind | در نظر داشتن
+room for improvement | جای بهبود
+to be honest | راستش را بخواهی
+actually | در واقع
+i mean | یعنی
+anyway | به هر حال
+fair enough | قبوله
+come to think of it | حالا که فکر می‌کنم
+convinced | متقاعد
+point | نکته
+with respect | با احترام
+i beg to differ | اجازه بدهید مخالف باشم
+valid | معتبر، منطقی
+compromise | سازش
+topic sentence | جمله‌ی موضوع
+coherent | منسجم
+cohesion | انسجام
+concluding | پایانی
+moreover | علاوه بر این
+nevertheless | با این حال
+thereby | و از این راه
+the latter | مورد دوم
+aforementioned | پیش‌گفته
+whereas | در حالی که
+enquire | پرس‌وجو کردن
+regarding | درباره‌ی
+appreciate | قدردان بودن
+attached | پیوست
+sincerely | از صمیم قلب (در پایان نامه)
+convenient | مناسب
+thesis | تز، ادعای اصلی
+concession | امتیاز دادن (به مخالف)
+refute | رد کردن
+compelling | متقاعدکننده
+arguably | به‌احتمال قوی
+in conclusion | در نتیجه
+slim | خوش‌اندام (مثبت)
+skinny | خیلی لاغر (گاه منفی)
+childlike | معصوم و کنجکاو (مثبت)
+childish | بچگانه (منفی)
+notorious | بدنام (منفی)
+determined | مصمم (مثبت)
+irony | طنز موقعیت / کنایه
+sarcasm | طعنه‌ی تلخ
+understatement | کم‌گویی
+euphemism | به‌گویش نیکو (لفظ ملایم)
+tone | لحن
+literally | به‌معنای واقعی کلمه
+inversion | وارونه‌سازی
+emphasis | تأکید
+rarely | به‌ندرت
+not only | نه فقط
+auxiliary | فعل کمکی
+cleft sentence | جمله‌ی شکافته (تأکیدی)
+implementation | اجرا، پیاده‌سازی
+analysis | تحلیل
+reduction | کاهش
+policy | سیاست، خط‌مشی
+it is believed | باور بر این است
+carry out | انجام دادن (پژوهش)
+negotiate | مذاکره کردن
+leverage | ابزار فشار، برگ برنده
+deal-breaker | موردی که توافق را خراب می‌کند
+take back | بردن برای بررسی
+outline | خلاصه کردن، طرح کلی دادن
+signpost | راهنما دادن در گفتار
+highlight | برجسته کردن
+turn to | روی آوردن به (موضوع بعد)
+to sum up | خلاصه این‌که
+rhetorical question | پرسش بلاغی
+critique | نقد کردن
+empirical | مبتنی بر داده و مشاهده
+anecdotal | بر پایه‌ی حکایت شخصی
+caveat | هشدار، شرط مهم
+account for | توضیح دادن، در نظر گرفتن
+plausible | قابل قبول، باورپذیر
+concise | کوتاه و گویا
+redundancy | افزون‌گویی
+register | لحن و سطح رسمی زبان
+precision | دقت
+proofread | ویرایش و غلط‌گیری خواندن
+band score | نمره‌ی باند
+section | بخش
+academic | دانشگاهی
+general training | عمومی-کاری
+candidate | داوطلب
+overall | کلی
+skim | سریع خواندن برای مفهوم
+scan | جست‌وجوی اطلاعات خاص
+paragraph | پاراگراف
+keyword | کلمه‌ی کلیدی
+main idea | ایده‌ی اصلی
+detail | جزئیات
+true | درست
+false | غلط
+not given | بی‌پاسخ در متن
+statement | گزاره
+according to | بر اساس
+form | فرم
+spelling | املاء
+abbreviation | اختصار
+hometown | شهر زادگاه
+free time | وقت آزاد
+relax | آرام شدن
+hobby | سرگرمی
+because | چون
+opinion | نظر
+argument | استدلال
+however | با این حال
+therefore | بنابراین
+example | مثال
+conclusion | نتیجه‌گیری

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سیستم‌های طراحی — لینگولب</title>
+<style>
+  @font-face { font-family: Vazirmatn; src: url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Vazirmatn; src: url('../assets/fonts/Vazirmatn-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: Vazirmatn; src: url('../assets/fonts/Vazirmatn-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+
+  :root { color-scheme: dark; --page: #080a11; --panel: #10131d; --line: #222736; --ink: #e9ecf7; --dim: #8e96b2; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px clamp(14px, 4vw, 44px) 70px;
+    font-family: Vazirmatn, system-ui, sans-serif;
+    background:
+      radial-gradient(800px 400px at 90% -10%, rgba(124, 92, 246, .16), transparent 60%),
+      radial-gradient(700px 360px at 0 5%, rgba(0, 206, 201, .10), transparent 60%),
+      var(--page);
+    color: var(--ink);
+  }
+  .page { max-width: 1280px; margin: 0 auto 24px; }
+  h1 { margin: 0 0 6px; font-size: clamp(21px, 3vw, 30px); letter-spacing: -.4px; }
+  .lede { margin: 0; max-width: 780px; color: var(--dim); font-size: 13.5px; line-height: 1.95; }
+
+  .grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
+  .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 15px; box-shadow: 0 20px 44px -36px rgba(0, 0, 0, .9); }
+  .opt-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .badge { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #1a1f2e; color: #cfd4e6; display: grid; place-items: center; font: 900 13px Vazirmatn, system-ui, sans-serif; }
+  .opt h2 { margin: 1px 0 2px; font-size: 15.5px; }
+  .opt p { margin: 0; color: var(--dim); font-size: 12px; line-height: 1.75; }
+  .tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .tags span { font-size: 10px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--dim); }
+
+  .phone { max-width: 360px; margin: 0 auto; }
+
+  /* ── shared mock ── */
+  .mock { position: relative; overflow: hidden; border-radius: 22px; padding: 12px; font-size: 11px; line-height: 1.6; }
+  .m-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .m-brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 12.5px; }
+  .m-logo { width: 25px; height: 25px; border-radius: 8px; display: grid; place-items: center; font: 900 12px Vazirmatn, sans-serif; }
+  .m-chips { display: flex; gap: 4px; }
+  .m-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 7px; font-weight: 700; font-size: 10px; }
+  .m-hero { position: relative; overflow: hidden; padding: 12px 13px 13px; }
+  .m-hero small { display: block; opacity: .8; font-size: 9.5px; }
+  .m-hero h3 { margin: 1px 0 4px; font-size: 15.5px; line-height: 1.4; }
+  .m-hero .m-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 9px; }
+  .m-cta { margin-top: 9px; text-align: center; font-weight: 800; font-size: 11.5px; padding: 8px 10px; }
+  .m-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+  .m-stat { display: flex; align-items: center; gap: 7px; padding: 7px 8px; }
+  .m-stat b { display: block; font-size: 12px; line-height: 1.15; }
+  .m-stat span { display: block; font-size: 9px; line-height: 1.2; opacity: .72; }
+  .m-row { display: flex; align-items: center; gap: 7px; padding: 7px 8px; margin-top: 6px; }
+  .m-row .grow { flex: 1; min-width: 0; }
+  .m-row b { display: block; font-size: 10.5px; }
+  .m-row span { display: block; font-size: 9px; opacity: .68; }
+  .m-chev { opacity: .5; font-weight: 800; }
+  .m-word { display: flex; align-items: center; gap: 7px; padding: 7px 8px; margin-top: 6px; }
+  .m-word .en { font-weight: 800; font-size: 12.5px; direction: ltr; }
+  .m-word .fa { font-size: 10px; margin-inline-start: auto; opacity: .7; }
+  .m-speak { width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .m-speak svg { width: 11px; height: 11px; }
+  .m-tabs { display: flex; justify-content: space-around; align-items: center; margin-top: 9px; padding-top: 7px; }
+  .m-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; opacity: .72; }
+  .m-tab.on { opacity: 1; }
+
+  .tile { --t1: #8fb0ff; --t2: #4468e8; width: var(--s, 18px); height: var(--s, 18px); flex: none; display: inline-grid; place-items: center; border-radius: 23%; color: #fff; background: linear-gradient(180deg, var(--t1), var(--t2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 9px -5px rgba(0, 0, 0, .7); }
+  .tile svg { width: 58%; height: 58%; display: block; }
+  .t-blue { --t1: #8fb0ff; --t2: #4468e8; }
+  .t-violet { --t1: #b79cff; --t2: #7655e8; }
+  .t-cyan { --t1: #7ad8f7; --t2: #1b96c4; }
+  .t-green { --t1: #86e3ae; --t2: #1f9e5b; }
+  .t-amber { --t1: #ffd66b; --t2: #e39a06; }
+  .t-orange { --t1: #ffbe5c; --t2: #ef7a22; }
+  .t-pink { --t1: #f8a0d4; --t2: #d13c9c; }
+  .t-red { --t1: #ffa3a3; --t2: #cf3535; }
+  .t-slate { --t1: #b7bcd8; --t2: #666d95; }
+  .wtile { width: 31px; height: 31px; border-radius: 23%; display: grid; place-items: center; color: #fff; font: 900 14px Vazirmatn, system-ui, sans-serif; background: linear-gradient(180deg, #8fb0ff, #4468e8); flex: none; }
+
+  /* ═════════ A — Aurora Glass ═════════ */
+  .sys-a { background: radial-gradient(70% 55% at 80% 0%, #3b2a7a 0%, transparent 60%), radial-gradient(60% 45% at 0% 30%, #0e4f63 0%, transparent 62%), #070912; color: #eef0ff; border: 1px solid rgba(255, 255, 255, .10); }
+  .sys-a .m-logo { background: linear-gradient(140deg, #8b5cf6, #22d3ee); color: #fff; box-shadow: 0 6px 14px -6px rgba(139, 92, 246, .9); }
+  .sys-a .m-chip, .sys-a .m-stat, .sys-a .m-row, .sys-a .m-word { background: rgba(255, 255, 255, .065); border: 1px solid rgba(255, 255, 255, .12); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); backdrop-filter: blur(10px); }
+  .sys-a .m-hero { border-radius: 20px; background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 45%, #0891b2 100%); box-shadow: 0 18px 34px -22px rgba(124, 58, 237, .95), inset 0 1px 0 rgba(255, 255, 255, .25); }
+  .sys-a .m-hero::after { content: ''; position: absolute; inset: -45% -15% auto auto; width: 70%; height: 130%; background: radial-gradient(closest-side, rgba(255, 255, 255, .28), transparent); }
+  .sys-a .m-hero > * { position: relative; z-index: 1; }
+  .sys-a .m-tag { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .26); }
+  .sys-a .m-cta { border-radius: 14px; background: #fff; color: #3b2a7a; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .8); }
+  .sys-a .m-speak { background: rgba(34, 211, 238, .16); color: #67e8f9; }
+  .sys-a .m-tabs { margin: 10px 2px 0; padding: 6px 8px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .13); backdrop-filter: blur(12px); }
+  .sys-a .m-tab.on { color: #c4b5fd; }
+  .sys-a .tile { border-radius: 26%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 14px -6px rgba(0, 0, 0, .8); }
+
+  /* ═════════ B — Bento ═════════ */
+  .sys-b { background: #f1f1ee; color: #131313; border: 1px solid #dedeD8; }
+  .sys-b .m-top { margin-bottom: 8px; }
+  .sys-b .m-logo { background: #111; color: #d7ff3e; }
+  .sys-b .m-chip { background: #fff; border: 1px solid #dcdcd6; border-radius: 8px; }
+  .sys-b .m-hero { border-radius: 14px; background: #111; color: #fff; box-shadow: none; }
+  .sys-b .m-hero::after { display: none; }
+  .sys-b .m-hero h3 { color: #fff; font-weight: 900; letter-spacing: -.2px; }
+  .sys-b .m-tag { background: #d7ff3e; color: #111; font-weight: 800; border-radius: 6px; }
+  .sys-b .m-cta { border-radius: 10px; background: #d7ff3e; color: #111; }
+  .sys-b .m-stats { gap: 6px; }
+  .sys-b .m-stat, .sys-b .m-row, .sys-b .m-word { background: #fff; border: 1px solid #deded8; border-radius: 12px; box-shadow: none; }
+  .sys-b .m-stat b { font-size: 14px; font-weight: 900; }
+  .sys-b .m-row { border-radius: 12px; }
+  .sys-b .m-speak { background: #111; color: #d7ff3e; }
+  .sys-b .m-tabs { border-top: 1px solid #dcdcd6; margin-top: 8px; padding-top: 6px; }
+  .sys-b .m-tab.on { color: #111; font-weight: 900; }
+  .sys-b .m-tab.on .tile { border-radius: 6px; }
+  .sys-b .tile { border-radius: 8px; box-shadow: none; }
+
+  /* ═════════ C — Soft Clay ═════════ */
+  .sys-c { background: #edf0fb; color: #23263a; border: 1px solid #e0e4f4; }
+  .sys-c .m-logo { background: linear-gradient(140deg, #8b7bf5, #6d5ae8); color: #fff; box-shadow: 0 8px 16px -8px rgba(109, 90, 232, .8); }
+  .sys-c .m-chip { background: #fff; border: 0; box-shadow: 0 6px 14px -10px rgba(60, 70, 120, .5); }
+  .sys-c .m-hero { border-radius: 24px; background: linear-gradient(140deg, #8b7bf5, #6d5ae8); box-shadow: 0 18px 34px -20px rgba(109, 90, 232, .75), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .sys-c .m-hero::after { display: none; }
+  .sys-c .m-tag { background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .3); }
+  .sys-c .m-cta { border-radius: 999px; background: #fff; color: #5b49cf; box-shadow: 0 10px 18px -10px rgba(40, 30, 90, .6); }
+  .sys-c .m-stat, .sys-c .m-row, .sys-c .m-word { background: #fff; border: 0; border-radius: 20px; box-shadow: 0 10px 22px -16px rgba(60, 70, 120, .55); }
+  .sys-c .m-speak { background: #eeebfe; color: #6d5ae8; }
+  .sys-c .m-tabs { margin: 10px 2px 0; padding: 7px 8px; border-radius: 999px; background: #fff; box-shadow: 0 12px 24px -16px rgba(60, 70, 120, .6); }
+  .sys-c .m-tab.on { color: #6d5ae8; }
+  .sys-c .tile { border-radius: 30%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 12px -6px rgba(40, 50, 100, .5); }
+
+  /* ═════════ D — Neo-brutal ═════════ */
+  .sys-d { background: #fdf3d8; color: #111; border: 2px solid #111; border-radius: 18px; }
+  .sys-d .m-logo { background: #ff5c8a; color: #fff; border: 2px solid #111; border-radius: 7px; box-shadow: 2px 2px 0 #111; }
+  .sys-d .m-chip { background: #fff; border: 2px solid #111; border-radius: 8px; box-shadow: 2px 2px 0 #111; }
+  .sys-d .m-hero { border-radius: 12px; background: #ffe14d; color: #111; border: 2px solid #111; box-shadow: 5px 5px 0 #111; }
+  .sys-d .m-hero::after { display: none; }
+  .sys-d .m-hero h3 { color: #111; font-weight: 900; }
+  .sys-d .m-hero small { opacity: .7; }
+  .sys-d .m-tag { background: #fff; border: 2px solid #111; color: #111; border-radius: 6px; font-weight: 700; }
+  .sys-d .m-cta { border-radius: 10px; background: #111; color: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 #ff5c8a; }
+  .sys-d .m-stat, .sys-d .m-row, .sys-d .m-word { background: #fff; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
+  .sys-d .m-stat b { font-weight: 900; }
+  .sys-d .m-speak { background: #ffe14d; color: #111; border: 2px solid #111; }
+  .sys-d .m-tabs { border-top: 2px solid #111; margin-top: 9px; padding-top: 6px; }
+  .sys-d .m-tab.on { color: #111; font-weight: 900; }
+  .sys-d .m-tab.on .tile { border-radius: 4px; border: 2px solid #111; box-shadow: 2px 2px 0 #111; }
+  .sys-d .tile { border-radius: 4px; border: 2px solid #111; box-shadow: 2px 2px 0 #111; }
+  .sys-d .wtile { border-radius: 6px; border: 2px solid #111; box-shadow: 2px 2px 0 #111; }
+
+  /* ═════════ E — Swiss Minimal ═════════ */
+  .sys-e { background: #fff; color: #111; border: 1px solid #e4e4e4; }
+  .sys-e .m-logo { background: #111; color: #fff; border-radius: 6px; }
+  .sys-e .m-brand { font-weight: 700; }
+  .sys-e .m-chip { background: transparent; border: 1px solid #e0e0e0; border-radius: 6px; }
+  .sys-e .m-hero { border-radius: 10px; background: #111; color: #fff; }
+  .sys-e .m-hero::after { display: none; }
+  .sys-e .m-hero h3 { color: #fff; font-weight: 800; }
+  .sys-e .m-tag { background: transparent; border: 1px solid rgba(255, 255, 255, .35); color: #fff; border-radius: 4px; }
+  .sys-e .m-cta { border-radius: 6px; background: #e11d48; color: #fff; font-weight: 800; }
+  .sys-e .m-stat, .sys-e .m-row, .sys-e .m-word { background: #fff; border: 1px solid #e4e4e4; border-radius: 8px; box-shadow: none; }
+  .sys-e .m-stat b { font-size: 14px; }
+  .sys-e .m-speak { background: #f4f4f4; color: #111; }
+  .sys-e .m-tabs { border-top: 1px solid #e4e4e4; margin-top: 9px; padding-top: 6px; }
+  .sys-e .m-tab { font-size: 8.5px; }
+  .sys-e .m-tab.on { color: #e11d48; font-weight: 800; }
+  .sys-e .tile { border-radius: 6px; box-shadow: none; }
+  .sys-e .wtile { border-radius: 6px; background: #111; }
+
+  /* ═════════ F — Midnight ═════════ */
+  .sys-f { background: radial-gradient(80% 50% at 85% 0%, #12214a 0%, transparent 62%), #070a12; color: #e8ecff; border: 1px solid #161d30; }
+  .sys-f .m-logo { background: linear-gradient(140deg, #38bdf8, #818cf8); color: #061022; box-shadow: 0 8px 18px -8px rgba(56, 189, 248, .8); }
+  .sys-f .m-chip { background: #0e1424; border: 1px solid #1c2740; border-radius: 10px; }
+  .sys-f .m-hero { border-radius: 16px; background: linear-gradient(135deg, #1d4ed8, #4f46e5 55%, #6d28d9); box-shadow: 0 16px 30px -20px rgba(79, 70, 229, .9), inset 0 1px 0 rgba(255, 255, 255, .18); }
+  .sys-f .m-hero::after { display: none; }
+  .sys-f .m-tag { background: rgba(56, 189, 248, .14); border: 1px solid rgba(56, 189, 248, .35); color: #bae6fd; border-radius: 8px; }
+  .sys-f .m-cta { border-radius: 12px; background: linear-gradient(135deg, #38bdf8, #818cf8); color: #061022; box-shadow: 0 12px 22px -14px rgba(56, 189, 248, .8); }
+  .sys-f .m-stat, .sys-f .m-row, .sys-f .m-word { background: #0d1322; border: 1px solid #1a2338; border-radius: 14px; box-shadow: none; }
+  .sys-f .m-speak { background: rgba(56, 189, 248, .12); color: #7dd3fc; }
+  .sys-f .m-tabs { border-top: 1px solid #161d30; margin-top: 9px; padding-top: 7px; }
+  .sys-f .m-tab.on { color: #7dd3fc; }
+  .sys-f .tile { border-radius: 22%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 1px rgba(255, 255, 255, .04), 0 6px 16px -8px rgba(56, 189, 248, .35); }
+  .sys-f .wtile { border-radius: 22%; }
+
+  .note { max-width: 1280px; margin: 20px auto 0; color: var(--dim); font-size: 12.5px; line-height: 1.9; }
+  @media (max-width: 600px) { body { padding: 18px 10px 50px; } }
+</style>
+</head>
+<body>
+  <header class="page">
+    <h1>۶ سیستم طراحی، یک انتخاب</h1>
+    <p class="lede">این‌ها فقط پالت رنگ نیستند: شکل گوشه‌ها، جنس سطح‌ها، سایه، حاشیه، دکمه‌ها، نوار پایین و وزن تایپ در هر کدام فرق دارد. هر کارت نمای واقعی صفحه‌ی خانه با همان سیستم است. دو مورد را انتخاب کن تا روی کل اپ پیاده کنم.</p>
+  </header>
+  <main class="grid" id="grid"></main>
+  <p class="note">بعد از انتخاب، هر سیستم هم نسخه‌ی روشن دارد هم تیره، و در تنظیمات کنار گزینه‌ی ظاهر می‌نشیند. ساختار صفحه‌ها و همه‌ی امکانات (درس، واژه‌نامه، speaking، مرور) دست‌نخورده می‌ماند.</p>
+
+<script>
+  const P = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    path: '<circle cx="6" cy="19" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 17l2-2M14 10l2-2"/>',
+    review: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+    speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9.5 9.5 0 0 1 0 13.2"/>',
+    flame: '<path d="M12 22c4.4 0 7.5-3 7.5-7.2 0-3.1-1.8-5.6-3.6-7.5-.3 1.9-1.2 3.3-2.6 4.2.3-3.2-.9-6.4-3.3-8.5C9 6 6.5 9.3 6.5 14.8 6.5 19 7.6 22 12 22z"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/>',
+    target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>'
+  };
+
+  const SYSTEMS = [
+    { id: 'a', name: 'شفق شیشه‌ای', en: 'Aurora Glass', desc: 'شیشه‌ی مات روی گرادیان شبانه؛ کارت‌های نیمه‌شفاف، حاشیه‌ی نازک روشن و نوار پایین شناور.', tags: ['شیشه‌ای', 'تیره', 'گرادیان'] },
+    { id: 'b', name: 'بنتو', en: 'Bento', desc: 'شبکه‌ی فشرده با حاشیه‌ی مویی و گوشه‌های کم؛ منظم و اطلاعاتی، الهام از داشبوردهای مدرن.', tags: ['شبکه‌ای', 'روشن', 'مینیمال'] },
+    { id: 'c', name: 'خاک نرم', en: 'Soft Clay', desc: 'گوشه‌های خیلی گِرد، سایه‌های نرم و بدون خط؛ دکمه‌های قرصی و حس لمس‌پذیر.', tags: ['نرم', 'روشن', 'دوستانه'] },
+    { id: 'd', name: 'نئوبروتال', en: 'Neo-brutal', desc: 'حاشیه‌ی ضخیم مشکی، سایه‌ی سخت و رنگ اسیدی؛ جسور، گرافیکی و پرانرژی.', tags: ['جسور', 'روشن', 'گرافیکی'] },
+    { id: 'e', name: 'سوئیسی', en: 'Swiss Minimal', desc: 'سفید، خط مویی، تایپ درشت و یک لهجهٔ قرمز؛ خلوت، دقیق و بی‌حاشیه.', tags: ['مینیمال', 'روشن', 'تایپ‌محور'] },
+    { id: 'f', name: 'نیمه‌شب', en: 'Midnight', desc: 'مشکی آبی با درخشش نئونی ملایم و کارت‌های کم‌عمق؛ شبانه، آرام و مدرن.', tags: ['تیره', 'نئونی', 'آرام'] }
+  ];
+
+  function icon(name, tone, size) {
+    return '<span class="tile t-' + tone + '" style="--s:' + size + 'px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (P[name] || '') + '</svg></span>';
+  }
+
+  function mock(sys) {
+    return '<div class="mock sys-' + sys.id + '">' +
+      '<div class="m-top">' +
+        '<div class="m-brand"><span class="m-logo">L</span>لینگولب</div>' +
+        '<div class="m-chips"><span class="m-chip">' + icon('flame', 'orange', 13) + '۱۲</span><span class="m-chip">' + icon('bolt', 'amber', 13) + '۲۳۵۰</span></div>' +
+      '</div>' +
+      '<div class="m-hero">' +
+        '<small>قدم بعدی</small>' +
+        '<h3>از A1 شروع کنیم؟</h3>' +
+        '<span class="m-tag">A1 — مبتدی · ۸ دقیقه</span>' +
+        '<div class="m-cta">شروع درس</div>' +
+      '</div>' +
+      '<div class="m-stats">' +
+        '<div class="m-stat">' + icon('flame', 'orange', 20) + '<div><b>۱۲</b><span>روز زنجیره</span></div></div>' +
+        '<div class="m-stat">' + icon('bolt', 'amber', 20) + '<div><b>۲۳۵۰</b><span>امتیاز</span></div></div>' +
+      '</div>' +
+      '<div class="m-row">' + icon('calendar', 'blue', 20) + '<div class="grow"><b>برنامه‌ی امروز</b><span>۳ از ۳ بخش انجام شد</span></div><span class="m-chev">‹</span></div>' +
+      '<div class="m-word"><span class="wtile">H</span><span class="en">hello</span><span class="fa">سلام</span><span class="m-speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P.speaker + '</svg></span></div>' +
+      '<div class="m-tabs">' +
+        '<span class="m-tab on">' + icon('home', 'blue', 17) + 'خانه</span>' +
+        '<span class="m-tab">' + icon('path', 'violet', 17) + 'مسیر</span>' +
+        '<span class="m-tab">' + icon('review', 'cyan', 17) + 'مرور</span>' +
+        '<span class="m-tab">' + icon('book', 'blue', 17) + 'واژه‌نامه</span>' +
+        '<span class="m-tab">' + icon('more', 'slate', 17) + 'بیشتر</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  document.getElementById('grid').innerHTML = SYSTEMS.map(function (s, i) {
+    return '<section class="opt">' +
+      '<div class="opt-head"><span class="badge">' + (i + 1) + '</span><div><h2>' + s.name + ' <span style="color:#8e96b2;font-size:12px">· ' + s.en + '</span></h2><p>' + s.desc + '</p><div class="tags">' + s.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div></div></div>' +
+      '<div class="phone">' + mock(s) + '</div>' +
+    '</section>';
+  }).join('');
+</script>
+</body>
+</html>

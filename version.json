@@ -1,13 +1,13 @@
 {
-  "version": "1.5.1",
-  "code": 10501,
-  "notes": "تازه‌ها\n• همه‌ی ایموجی‌ها حذف شدند و جایشان آیکون‌های گِرد و نرم به سبک آیکون‌های گوشی نشست: گرادیان ملایم، هایلایت نازک و سایه‌ی کوتاه.\n• هر کلمه کاشی حرف خودش را دارد و مرحله‌ها و نشان‌ها آیکون اختصاصی گرفتند.\n• داخل دکمه‌های صدا فقط گلیف خالی می‌نشیند تا کاشی داخل کاشی نشود؛ اندازه‌ی آیکون‌ها هم در همه‌ی صفحه‌ها یکدست شد.\n• رفع نمایش «null» در پنل تصحیح تلفظ جمله‌های تک‌کلمه‌ای.\n\nفایل‌ها\n• Ling",
+  "version": "1.6.0",
+  "code": 10600,
+  "notes": "تازه‌ها\n• **شش سیستم طراحی کامل:** از تنظیمات ← طرح می‌توانی ظاهر کل برنامه را عوض کنی: شفق (شیشه‌ی مات)، بنتو، خاک نرم، نئوبروتال، سوئیسی و نیمه‌شب. هر طرح گوشه‌ها، سایه‌ها، دکمه‌ها، نوار پایین و تایپوگرافی خودش را دارد و نسخه‌ی روشن و تیره‌ی جدا.\n• **تصویر برای واژه‌ها:** هر کلمه یک تصویر گِرد دارد؛ آنلاین از ویکی‌پدیا گرفته و ذخیره می‌شود، آفلاین یا وقتی تصویر مناسبی نباشد همان کاشی حرف می‌ماند",
   "released": "2026-12-05",
   "page": "https://amirhossin-mortezaee.github.io/LingoLab/",
-  "offline": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.5.1/lingolab-offline.html",
+  "offline": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.6.0/lingolab-offline.html",
   "android": {
-    "code": 10501,
-    "apk": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.5.1/LingoLab.apk",
-    "url": "https://github.com/amirhossin-mortezaee/LingoLab/releases/tag/v1.5.1"
+    "code": 10600,
+    "apk": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.6.0/LingoLab.apk",
+    "url": "https://github.com/amirhossin-mortezaee/LingoLab/releases/tag/v1.6.0"
   }
 }

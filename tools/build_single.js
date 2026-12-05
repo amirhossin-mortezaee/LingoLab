@@ -21,6 +21,7 @@ const dataFiles = [
 /* fonts → data URIs */
 let css = read('css/app.css').replace(/url\('\.\.\/assets\/fonts\/([^']+)'\)/g,
   (m, f) => "url('" + dataUri('assets/fonts/' + f, 'font/woff2') + "')");
+css += '\n' + read('css/designs.css');
 
 /* clips → data URIs */
 const clips = {};
@@ -45,7 +46,7 @@ let boot = read('js/boot.js')
 if (!boot.includes('(() => {')) throw new Error('boot patch failed');
 
 const parts = [
-  read('js/core.js'), read('js/icons.js'), read('js/srs.js'), audio, read('js/mic.js'), read('js/speech.js'), read('js/merge.js'), read('js/sync.js'), read('js/qrcode.min.js'), read('js/ui.js'),
+  read('js/core.js'), read('js/designs.js'), read('js/icons.js'), read('js/wordart.js'), read('js/srs.js'), audio, read('js/mic.js'), read('js/speech.js'), read('js/merge.js'), read('js/sync.js'), read('js/qrcode.min.js'), read('js/ui.js'),
   read('js/exercises.js'), read('js/lesson.js'), read('js/pages.js'),
   ...dataFiles.map(read), boot
 ].map((s) => s.replace(/<\/script/gi, '<\\/script'));

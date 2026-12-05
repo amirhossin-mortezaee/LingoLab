@@ -130,6 +130,7 @@
       const t = LL.Store.s.settings.theme;
       const dark = t === 'dark' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (LL.Designs) LL.Designs.apply(LL.Store.s.settings.design || 'aurora');
     },
     view() { return this.viewEl; },
     refreshTop() {

@@ -499,10 +499,33 @@
       row('راهنمای فینگلیش', toggle('fin'), 'نوشتن تلفظ با حروف فارسی، کنار تلفظ لاتین.'),
       row('رد خودکار با نمره‌ی بالا', toggle('autoPass'), 'اگه نمره‌ی تصحیح گفتار ۹۰ یا بالاتر بشه، خودکار می‌ره مرحله‌ی بعد.'),
       row('کیبورد انگلیسی روی صفحه', segs([['auto', 'خودکار'], ['on', 'همیشه'], ['off', 'هرگز']], set.osk, (v) => { set.osk = v; LL.Store.save(); }), 'اگه کیبورد گوشیت حروف انگلیسی نداره، روشن‌ش نگه دار.')));
+    /* design systems */
+    const designGrid = h('div', { class: 'design-picker' });
+    const renderDesigns = () => {
+      clear(designGrid);
+      const list = (LL.Designs && LL.Designs.list) || [];
+      list.forEach((d) => {
+        const sw = LL.Designs.swatches(d.id);
+        const on = (set.design || 'aurora') === d.id;
+        const b = h('button', { class: 'design-opt' + (on ? ' on' : ''), type: 'button', title: d.desc, 'aria-pressed': on ? 'true' : 'false' },
+          h('span', { class: 'design-sw' }, sw.map((c) => h('i', { style: { background: c } }))),
+          h('b', {}, d.name),
+          h('small', {}, d.en));
+        b.addEventListener('click', () => {
+          set.design = d.id; LL.Store.save(); UI.applyTheme();
+          designGrid.querySelectorAll('.design-opt').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+          UI.toast('طرح «' + d.name + '» فعال شد');
+        });
+        designGrid.append(b);
+      });
+    };
+    renderDesigns();
     /* goal & theme */
     view.append(h('section', { class: 'card' }, h('h3', {}, '🎯 برنامه و ظاهر'),
       row('هدف روزانه', segs([[15, '۱۵ دقیقه'], [30, '۳۰ دقیقه'], [45, '۴۵ دقیقه'], [60, '۶۰ دقیقه']], set.dailyMin, (v) => { set.dailyMin = v; LL.Store.save(); UI.refreshTop(); }), 'برنامه‌ی «امروز» بر اساس این تنظیم می‌شه.'),
-      row('ظاهر', segs([['auto', 'خودکار'], ['light', 'روشن'], ['dark', 'تیره']], set.theme, (v) => { set.theme = v; LL.Store.save(); UI.applyTheme(); }))));
+      row('ظاهر', segs([['auto', 'خودکار'], ['light', 'روشن'], ['dark', 'تیره']], set.theme, (v) => { set.theme = v; LL.Store.save(); UI.applyTheme(); renderDesigns(); }), 'روشن یا تیره؛ طرح انتخابی هر دو نسخه را دارد.'),
+      row('طرح', designGrid, 'ظاهر کل برنامه را عوض می‌کند؛ ساختار و امکانات همان می‌ماند.')));
     /* start level */
     const levelSel = h('select', { class: 'select' });
     const group = (label, ids) => {

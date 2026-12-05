@@ -13,8 +13,8 @@ $sdk   = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCA
 $bt    = (Get-ChildItem (Join-Path $sdk 'build-tools') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $plat  = (Get-ChildItem (Join-Path $sdk 'platforms') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $androidJar = Join-Path $plat 'android.jar'
-$verCode = 10501
-$verName = '1.5.1'
+$verCode = 10600
+$verName = '1.6.0'
 $minSdk  = 23
 $targetSdk = 36
 

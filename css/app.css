@@ -1231,6 +1231,56 @@ body {
 }
 .vocab-emoji .w-tile { --wt-size: 46px; }
 
+/* word artwork: a rounded photo chip with the letter tile as its fallback */
+.w-art {
+  --wa: 40px;
+  width: var(--wa);
+  height: var(--wa);
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 23%;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(180deg, var(--t1, #b7bcd8), var(--t2, #666d95));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    inset 0 -1px 1px rgba(0, 0, 0, .12),
+    0 4px 9px -5px rgba(10, 14, 35, .7);
+}
+.w-art .wa-letter {
+  font: 900 calc(var(--wa) * .46)/1 'Segoe UI', Arial, sans-serif;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .18);
+  transition: opacity .2s;
+}
+.w-art .wa-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .35s ease;
+  background: var(--bg3);
+}
+.w-art.has-img .wa-img { opacity: 1; }
+.w-art.has-img .wa-letter { opacity: 0; }
+.w-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 -10px 18px -14px rgba(0, 0, 0, .5);
+  pointer-events: none;
+  z-index: 2;
+}
+.vocab-emoji .w-art { --wa: 48px; }
+.dict-emoji .w-art { --wa: 34px; }
+.srs-fa .w-art { --wa: 34px; }
+[data-theme="dark"] .w-art .wa-img { background: var(--bg3); }
+
 /* small inline icons should not inflate line-height */
 .speech-guide .ic3d, .bullets .ic3d, .toast .ic3d, .muted .ic3d { --ic-size: 1.1em; }
 /* at chip/small sizes the glyph needs a little more room to stay legible */

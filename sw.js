@@ -1,10 +1,10 @@
 /* LingoLab service worker — cache-first for everything, so the site works offline */
 'use strict';
-const CACHE = 'lingolab-v19';
+const CACHE = 'lingolab-v20';
 const CORE = [
   './', './index.html', './manifest.json', './version.json',
-  './css/app.css',
-  './js/core.js', './js/srs.js', './js/audio.js', './js/mic.js', './js/speech.js',
+  './css/app.css', './css/designs.css',
+  './js/core.js', './js/designs.js', './js/wordart.js', './js/srs.js', './js/audio.js', './js/mic.js', './js/speech.js',
   './js/merge.js', './js/sync.js', './js/qrcode.min.js', './js/update.js', './js/ui.js',
   './js/exercises.js', './js/lesson.js', './js/pages.js', './js/boot.js',
   './js/data/00_curriculum.js', './js/data/01_tables.js',
