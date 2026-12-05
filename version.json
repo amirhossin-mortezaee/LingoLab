@@ -1,13 +1,13 @@
 {
-  "version": "1.4.9",
-  "code": 10409,
-  "notes": "تازه‌ها\n• حرکت و جان تازه در خانه، مسیر، درس و صفحه‌ی نتیجه: شمارش امتیاز، هاله‌ی متحرک هیرو، حلقه‌ی هدف و ریپل روی دکمه‌ها\n\nفایل‌ها\n• LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10409).\n• LingoLab.aab — آپلود در Google Play Console.\n• lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین.",
-  "released": "2026-12-03",
+  "version": "1.5.0",
+  "code": 10500,
+  "notes": "تازه‌ها\n• طراحی سه‌بعدی و برجسته‌ی رابط کاربری، تشخیص گفتار پیوسته برای چند کلمه‌ی پشت‌سرهم، راهنمای «چطور بگم» و حالت کلمه‌به‌کلمه\n\nفایل‌ها\n• LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10500).\n• LingoLab.aab — آپلود در Google Play Console.\n• lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین.",
+  "released": "2026-12-05",
   "page": "https://amirhossin-mortezaee.github.io/LingoLab/",
-  "offline": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.4.9/lingolab-offline.html",
+  "offline": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.5.0/lingolab-offline.html",
   "android": {
-    "code": 10409,
-    "apk": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.4.9/LingoLab.apk",
-    "url": "https://github.com/amirhossin-mortezaee/LingoLab/releases/tag/v1.4.9"
+    "code": 10500,
+    "apk": "https://github.com/amirhossin-mortezaee/LingoLab/releases/download/v1.5.0/LingoLab.apk",
+    "url": "https://github.com/amirhossin-mortezaee/LingoLab/releases/tag/v1.5.0"
   }
 }

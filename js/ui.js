@@ -78,6 +78,28 @@
         el.append(s);
         setTimeout(() => s.remove(), 620);
       }, { passive: true });
+    },
+    /** A light pointer tilt on [data-depth] surfaces (mouse/pen only). */
+    depth() {
+      if (this._depth) return;
+      this._depth = true;
+      document.addEventListener('pointermove', (e) => {
+        if (this.calm() || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+        const el = e.target.closest && e.target.closest('[data-depth]');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty('--tilt-x', (-y * 5).toFixed(2) + 'deg');
+        el.style.setProperty('--tilt-y', (x * 7).toFixed(2) + 'deg');
+      }, { passive: true });
+      document.addEventListener('pointerout', (e) => {
+        const el = e.target.closest && e.target.closest('[data-depth]');
+        if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+        el.style.removeProperty('--tilt-x');
+        el.style.removeProperty('--tilt-y');
+      }, { passive: true });
     }
   });
 
@@ -85,6 +107,7 @@
     viewEl: null, topEl: null, tabEl: null,
     mount() {
       Motion.ripples();
+      Motion.depth();
       const app = document.getElementById('app');
       clear(app);
       this.viewEl = h('main', { class: 'view', id: 'view' });

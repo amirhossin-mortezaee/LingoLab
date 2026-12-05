@@ -186,7 +186,7 @@
     const skillMax = Math.max(1, ...LL.SKILLS.map((k) => s.xpSkill[k]));
     const due = LL.SRS.due().length;
     view.append(
-      h('section', { class: 'hero' },
+      h('section', { class: 'hero', 'data-depth': '1' },
         h('div', { class: 'hero-text' },
           h('p', { class: 'muted' }, greeting() + nameOf(s) + ' 👋'),
           h('h1', {}, next ? (active ? 'یه درس نیمه‌کاره داری!' : St.doneCount() ? 'ادامه بده:' : 'از ' + startStageName() + ' شروع کنیم؟') : 'همه‌ی درس‌ها تموم شد! 🎉'),
@@ -195,10 +195,10 @@
         goalRing(St.xpToday(), St.goalXP())),
       h('section', { class: 'goal-line' }, h('span', {}, 'هدف امروز: ', h('b', {}, faNum(St.xpToday()) + ' / ' + faNum(St.goalXP()) + ' امتیاز')), bar.el),
       h('section', { class: 'stat-grid' },
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🔥'), h('b', { dataset: { count: s.streak.cur } }, faNum(s.streak.cur)), h('span', {}, 'روز زنجیره')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '⚡'), h('b', { dataset: { count: s.xp } }, faNum(s.xp)), h('span', {}, 'کل امتیاز')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '📚'), h('b', { dataset: { count: Object.keys(s.srs).length } }, faNum(Object.keys(s.srs).length)), h('span', {}, 'کلمه')),
-        h('div', { class: 'stat-box' }, h('span', { class: 'stat-ico' }, '🏅'), h('b', { dataset: { count: s.streak.best } }, faNum(s.streak.best)), h('span', {}, 'رکورد زنجیره'))),
+        h('div', { class: 'stat-box', 'data-depth': '1' }, h('span', { class: 'stat-ico' }, '🔥'), h('b', { dataset: { count: s.streak.cur } }, faNum(s.streak.cur)), h('span', {}, 'روز زنجیره')),
+        h('div', { class: 'stat-box', 'data-depth': '1' }, h('span', { class: 'stat-ico' }, '⚡'), h('b', { dataset: { count: s.xp } }, faNum(s.xp)), h('span', {}, 'کل امتیاز')),
+        h('div', { class: 'stat-box', 'data-depth': '1' }, h('span', { class: 'stat-ico' }, '📚'), h('b', { dataset: { count: Object.keys(s.srs).length } }, faNum(Object.keys(s.srs).length)), h('span', {}, 'کلمه')),
+        h('div', { class: 'stat-box', 'data-depth': '1' }, h('span', { class: 'stat-ico' }, '🏅'), h('b', { dataset: { count: s.streak.best } }, faNum(s.streak.best)), h('span', {}, 'رکورد زنجیره'))),
       h('section', { class: 'card' }, h('h3', {}, 'چهار مهارت'), LL.SKILLS.map((k) => {
         const m = LL.SKILL_META[k], b = UI.progress();
         b.set(s.xpSkill[k] / skillMax);

@@ -91,14 +91,59 @@
     return prev[n];
   }
 
+  /* A recogniser often returns a near-miss for short words ("pen" → "pan").
+     One edited letter is a clarity problem, not a missing word, so it earns
+     half credit and its own colour instead of failing the whole phrase. */
   function closeWord(a, b) {
     if (sameWord(a, b)) return false;
-    return Math.min(a.length, b.length) >= 5 && lev(a, b) <= 1;
+    const len = Math.max(a.length, b.length);
+    if (len < 3) return false;
+    const d = lev(a, b);
+    if (!d) return false;
+    return d <= 1 || (len >= 7 && d <= 2) || d / len <= 0.2;
   }
 
+  /* A list target — "pen, bed, top" / "cat · dog" — is read as a set: the order
+     the learner says the words in must not cost points. Letter drills such as
+     "A B C D" count as a list too. */
+  function listParts(target) {
+    const s = String(target == null ? '' : target).trim();
+    if (!s) return [];
+    if (/[,،;؛|•·\/\n]/.test(s)) {
+      return s.split(/[,،;؛|•·\/\n]+/).map(function (p) { return p.trim(); })
+        .filter(function (p) { return words(p).length; });
+    }
+    if (/^(?:[A-Za-z]\s+){2,}[A-Za-z]$/.test(s)) return s.split(/\s+/);
+    return words(s).length ? [s] : [];
+  }
+
+  function isList(target) { return listParts(target).length >= 2; }
+
   /* ───────── word alignment + score ───────── */
-  function align(target, said) {
-    const a = words(target), b = words(said);
+  function scoreOf(a, b, out, extra) {
+    let exact = 0, near = 0, wrong = 0, missing = 0;
+    out.forEach(function (w) {
+      if (w.status === 'ok') exact++;
+      else if (w.status === 'near') near++;
+      else if (w.status === 'wrong') wrong++;
+      else missing++;
+    });
+    const n = a.length, m = b.length;
+    const base = n ? (exact + 0.5 * near) / n : 0;
+    const extraPenalty = Math.min(0.28, (extra.length / Math.max(4, m)) * 0.5);
+    let score = Math.round(100 * Math.max(0, Math.min(1, base - extraPenalty)));
+    if (!m) score = 0;
+    /* Accent / clarity: a near-miss word is a word heard but not pronounced clearly,
+       so it counts against the accent score even when the overall score forgives it. */
+    const accent = n ? Math.round(100 * Math.max(0, Math.min(1, exact / n - extraPenalty))) : 0;
+    return {
+      score: score, accent: accent, exact: exact, near: near, wrong: wrong, missing: missing,
+      total: n, spoken: m
+    };
+  }
+
+  /* Order-sensitive alignment: normal phrases and sentences. */
+  function alignSeq(a, b) {
     const n = a.length, m = b.length;
     const dp = [], op = [];
     for (let i = 0; i <= n; i++) {
@@ -137,24 +182,46 @@
       if (closeWord(p.a, p.b)) return { w: p.a, status: 'near', said: p.b };
       return { w: p.a, status: 'wrong', said: p.b };
     });
-    let exact = 0, near = 0, wrong = 0, missing = 0;
-    out.forEach(function (w) {
-      if (w.status === 'ok') exact++;
-      else if (w.status === 'near') near++;
-      else if (w.status === 'wrong') wrong++;
-      else missing++;
-    });
-    const base = n ? (exact + 0.5 * near) / n : 0;
-    const extraPenalty = Math.min(0.28, (extra.length / Math.max(4, m)) * 0.5);
-    let score = Math.round(100 * Math.max(0, Math.min(1, base - extraPenalty)));
-    if (!b.length) score = 0;
-    /* Accent / clarity: a near-miss word is a word heard but not pronounced clearly,
-       so it counts against the accent score even when the overall score forgives it. */
-    const accent = n ? Math.round(100 * Math.max(0, Math.min(1, exact / n - extraPenalty))) : 0;
+    return { out: out, extra: extra };
+  }
+
+  /* Order-free alignment: vocabulary lists and letter drills. */
+  function alignSet(a, b) {
+    const used = new Array(b.length).fill(false);
+    const out = [];
+    for (let i = 0; i < a.length; i++) {
+      const w = a[i];
+      let bestJ = -1, bestScore = 9;
+      for (let j = 0; j < b.length; j++) {
+        if (used[j]) continue;
+        const sc = sameWord(w, b[j]) ? 0 : closeWord(w, b[j]) ? 0.5 : 1;
+        if (sc < bestScore) { bestScore = sc; bestJ = j; if (!sc) break; }
+      }
+      if (bestJ >= 0 && bestScore < 1) {
+        used[bestJ] = true;
+        out.push({ w: w, status: bestScore === 0 ? 'ok' : 'near', said: b[bestJ] });
+      } else {
+        // attach a wrong heard word for useful feedback, but never award points
+        let jj = -1;
+        for (let j = 0; j < b.length; j++) if (!used[j]) { jj = j; break; }
+        if (jj >= 0) { used[jj] = true; out.push({ w: w, status: 'wrong', said: b[jj] }); }
+        else out.push({ w: w, status: 'miss', said: '' });
+      }
+    }
+    const extra = b.filter(function (_, j) { return !used[j]; });
+    return { out: out, extra: extra };
+  }
+
+  function align(target, said, opts) {
+    opts = opts || {};
+    const a = words(target), b = words(said);
+    const list = opts.listMode == null ? isList(target) : !!opts.listMode;
+    const r = list ? alignSet(a, b) : alignSeq(a, b);
+    const s = scoreOf(a, b, r.out, r.extra);
     return {
-      score: score, accent: accent, words: out, extra: extra, heard: String(said || '').trim(),
-      exact: exact, near: near, wrong: wrong, missing: missing,
-      total: n, spoken: m
+      score: s.score, accent: s.accent, words: r.out, extra: r.extra, heard: String(said || '').trim(),
+      exact: s.exact, near: s.near, wrong: s.wrong, missing: s.missing,
+      total: s.total, spoken: s.spoken, list: list
     };
   }
 
@@ -184,6 +251,10 @@
       if (tips.some(function (t) { return t.title === title; })) return;
       tips.push({ title: title, text: text });
     };
+    /* multi-word drills: the biggest cause of a failed attempt is rushing the gap */
+    if (a.list && a.missing + a.wrong > 0) {
+      add('بین کلمه‌ها مکث کن', 'کلمه‌ها را پشت سر هم ولی چسبیده نگو؛ بعد از هر کلمه یک مکث کوتاه (حدود نیم ثانیه) بگذار تا موتور گفتار هر کلمه را جدا بشنود.');
+    }
     /* accent first: the words the recogniser heard differently are exactly where the accent leaks */
     const near = a.words.filter(function (w) { return w.status === 'near' || w.status === 'wrong'; });
     if (near.length) {
@@ -215,21 +286,21 @@
     return tips;
   }
 
-  function assess(target, said) {
-    const a = align(target, said);
+  function assess(target, said, opts) {
+    const a = align(target, said, opts);
     a.verdict = verdict(a);
     a.tips = tipsFor(a);
     return a;
   }
 
-  function best(target, alternatives) {
+  function best(target, alternatives, opts) {
     let top = null;
     (alternatives || []).forEach(function (t) {
       if (!t) return;
-      const r = assess(target, t);
+      const r = assess(target, t, opts);
       if (!top || r.score > top.score || (r.score === top.score && r.extra.length < top.extra.length)) top = r;
     });
-    return top || assess(target, '');
+    return top || assess(target, '', opts);
   }
 
   /* ───────── recognition ───────── */
@@ -263,11 +334,12 @@
     if (s.ctrl) { try { s.ctrl.stop(); } catch (e) { /* ignore */ } }
   }
 
-  function startNative(timeout) {
+  function startNative(timeout, opts) {
     return new Promise(function (resolve, reject) {
       const id = ++seq;
       const s = {
         id: id, via: 'android', done: false, resolve: resolve, reject: reject, timer: 0,
+        onPartial: opts && opts.onPartial,
         ctrl: { stop: function () { try { window.AndroidSTT.stop(); } catch (e) { /* ignore */ } } }
       };
       session = s;
@@ -280,49 +352,137 @@
     });
   }
 
-  function startWeb(timeout) {
+  function startWeb(timeout, opts) {
     return new Promise(function (resolve, reject) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       let rec;
       try { rec = new SR(); } catch (e) { reject(mkErr('unsupported')); return; }
+      /* Continuous + interim results is the whole trick for multi-word drills:
+         a one-shot recogniser closes after the first short pause and only the
+         first word survives. Here every final chunk is accumulated and the take
+         closes on a silence window (or the hard timeout), not on the first pause. */
       rec.lang = 'en-US';
-      rec.interimResults = false;
-      rec.continuous = false;
-      rec.maxAlternatives = 3;
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.maxAlternatives = 4;
       const s = {
         id: ++seq, via: 'web', done: false, resolve: resolve, reject: reject, timer: 0,
-        ctrl: { stop: function () { try { rec.abort(); } catch (e) { /* ignore */ } } }
+        onPartial: opts && opts.onPartial,
+        ctrl: { stop: function () { try { rec.stop(); } catch (e) { /* ignore */ } } }
       };
       session = s;
-      s.timer = setTimeout(function () { try { rec.abort(); } catch (e) { /* ignore */ } settle(s, mkErr('timeout'), null); }, timeout);
+      let finals = [];        // alt[0] of every final chunk
+      let altLists = [];      // every alternative of every final chunk
+      let interim = '';
+      let lastLive = '';
+      let silence = 0;
+      let stopping = false;
+
+      function liveText() {
+        const done = finals.join(' ').trim();
+        return (done + ' ' + interim).trim();
+      }
+
+      function deliver() {
+        const base = liveText();
+        if (base) {
+          const alts = [base];
+          try {
+            const most = altLists.reduce(function (n, l) { return Math.max(n, l.length); }, 1);
+            for (let k = 1; k < Math.min(most, 4); k++) {
+              let v = altLists.map(function (l) { return l[k] || l[0] || ''; }).filter(Boolean).join(' ').trim();
+              if (v && alts.indexOf(v) < 0) alts.push(v);
+            }
+          } catch (e) { /* ignore */ }
+          settle(s, null, { alternatives: alts, via: 'web' });
+        } else {
+          settle(s, mkErr('no-speech'), null);
+        }
+      }
+
+      function armSilence(ms) {
+        clearTimeout(silence);
+        silence = setTimeout(function () {
+          if (s.done) return;
+          stopping = true;
+          try { rec.stop(); } catch (e) { /* ignore */ }
+          deliver();
+        }, ms);
+      }
+
+      s.timer = setTimeout(function () {
+        clearTimeout(silence);
+        if (liveText()) { stopping = true; try { rec.stop(); } catch (e) { /* ignore */ } deliver(); }
+        else { try { rec.abort(); } catch (e) { /* ignore */ } settle(s, mkErr('timeout'), null); }
+      }, timeout);
+
       rec.onresult = function (ev) {
-        const list = [];
+        let touched = false;
         try {
-          const res = ev.results && ev.results[0];
-          if (res) for (let i = 0; i < res.length; i++) { const t = (res[i].transcript || '').trim(); if (t) list.push(t); }
+          const start = typeof ev.resultIndex === 'number' ? ev.resultIndex : 0;
+          for (let i = start; i < ev.results.length; i++) {
+            const r = ev.results[i];
+            if (!r) continue;
+            const list = [];
+            for (let k = 0; k < r.length; k++) {
+              const t = String(r[k] && r[k].transcript || '').trim();
+              if (t) list.push(t);
+            }
+            if (r.isFinal) {
+              // guard against a browser repeating the same final chunk
+              if (list.length && list[0] !== finals[finals.length - 1]) {
+                finals.push(list[0]);
+                altLists.push(list);
+              }
+              interim = '';
+            } else if (list.length) {
+              interim = list[0];
+            }
+            touched = true;
+          }
         } catch (e) { /* ignore */ }
-        if (!list.length) { settle(s, mkErr('no-speech'), null); return; }
-        settle(s, null, { alternatives: list, via: 'web' });
+        const live = liveText();
+        if (touched && live !== lastLive) {
+          lastLive = live;
+          if (s.onPartial) { try { s.onPartial(live); } catch (e) { /* ignore */ } }
+        }
+        if (touched) armSilence(opts && opts.silenceMs ? opts.silenceMs : 1500);
       };
       rec.onerror = function (ev) {
         const code = ev && ev.error === 'not-allowed' ? 'not-allowed' : ev && ev.error === 'audio-capture' ? 'no-mic' :
           ev && ev.error === 'network' ? 'network' : ev && ev.error === 'aborted' ? 'aborted' : ev && ev.error === 'no-speech' ? 'no-speech' : 'error';
+        clearTimeout(silence);
+        if (code === 'no-speech' && liveText()) { deliver(); return; }
+        if (code === 'aborted' && (stopping || liveText())) { deliver(); return; }
         settle(s, mkErr(code), null);
       };
-      rec.onend = function () { settle(s, mkErr('no-speech'), null); };
+      rec.onend = function () {
+        clearTimeout(silence);
+        if (s.done) return;
+        if (liveText()) deliver();
+        else settle(s, mkErr('no-speech'), null);
+      };
       try { rec.start(); } catch (e) { settle(s, mkErr('busy'), null); }
     });
   }
 
   function recognize(opts) {
     opts = opts || {};
-    const timeout = Math.max(6000, Math.min(20000, opts.timeout || 14000));
+    const timeout = Math.max(7000, Math.min(30000, opts.timeout || (isList(opts.text) ? 22000 : 16000)));
     if (session) abort();
-    if (nativeAvailable()) return startNative(timeout);
-    if (webSR()) return startWeb(timeout);
+    if (nativeAvailable()) return startNative(timeout, opts);
+    if (webSR()) return startWeb(timeout, opts);
     if (nativeBridge()) return Promise.reject(mkErr('native-unavailable'));
     return Promise.reject(mkErr('unsupported'));
   }
+
+  /* The native wrapper streams partial guesses so the UI can show live text
+     while the learner is still speaking (multi-word drills need this). */
+  window.__sttPartial = function (id, text) {
+    const s = session;
+    if (!s || s.via !== 'android' || s.id !== id || s.done) return;
+    if (s.onPartial) { try { s.onPartial(String(text == null ? '' : text).trim()); } catch (e) { /* ignore */ } }
+  };
 
   window.__sttResult = function (id, alts, ok, error) {
     const s = session;
@@ -408,52 +568,189 @@
   function check(target, opts) {
     opts = opts || {};
     const h = LL.h;
+    const parts = listParts(target);
+    const multi = parts.length > 1;
     const box = h('div', { class: 'speech-check' });
     const head = h('div', { class: 'speech-head' },
       h('span', { class: 'speech-ico', text: '🎯' }),
       h('b', {}, 'تصحیح صحبت'),
       h('span', { class: 'tag', text: opts.tag || 'Pronunciation' }));
-    const hint = h('p', { class: 'muted small speech-hint' }, opts.hint || 'دکمه را بزن و جمله را واضح بگو؛ متن شنیده‌شده و اشکال‌ها را نشان می‌دهم.');
+    const hint = h('p', { class: 'muted small speech-hint' }, opts.hint || (multi
+      ? 'دکمه را بزن و کلمه‌ها را با یک مکث کوتاه پشت سر هم بگو؛ اگر سخت بود «کلمه‌به‌کلمه» را امتحان کن.'
+      : 'دکمه را بزن و جمله را واضح بگو؛ متن شنیده‌شده و اشکال‌ها را نشان می‌دهم.'));
+    const guide = h('details', { class: 'speech-guide' },
+      h('summary', {}, '❓ چطور بگم که درست تشخیص بده؟'),
+      h('ul', { class: 'bullets' },
+        multi ? h('li', {}, 'کلمه‌ها را پشت هم ولی «جدا» بگو؛ بین هر دو کلمه حدود نیم ثانیه مکث کن. یک‌نفس و تند گفتن، بدترین حالت برای تشخیص است.') : null,
+        h('li', {}, 'اول 🔊 را بزن و مدل را گوش کن؛ بعد همان ریتم را تکرار کن.'),
+        h('li', {}, 'هر کلمه را کامل تمام کن؛ وسط کلمه مکث نکن و آخر کلمه را نخور.'),
+        h('li', {}, 'دهان حدود ۱۰ تا ۱۵ سانت از میکروفون باشد و محیط ساکت باشد.'),
+        h('li', {}, 'اگر باز تشخیص نداد، «🧩 کلمه‌به‌کلمه» را بزن؛ هر کلمه را جدا می‌پرسد و بعد همه را با هم نمره می‌دهد.'),
+        opts.passScore ? h('li', {}, 'برای رد شدن این مرحله به نمره‌ی ' + (LL.faNum ? LL.faNum(opts.passScore) : opts.passScore) + ' یا بالاتر نیاز داری.') : null));
     const btn = h('button', { class: 'btn primary speech-listen', type: 'button' }, '🎤 بگو تا تصحیح کنم');
+    const wbtn = multi ? h('button', { class: 'btn ghost speech-word-btn', type: 'button' }, '🧩 کلمه‌به‌کلمه بگو') : null;
     const status = h('div', { class: 'speech-status muted small' }, '');
+    const live = h('div', { class: 'speech-live', dir: 'ltr' });
     const out = h('div', { class: 'speech-out' });
-    let busy = false, passed = false;
+    let busy = false, passed = false, wbusy = false, at = 0, panel = null;
+    const heard = [];
+
+    function commit(a, via) {
+      render(a, via);
+      record(opts.promptId, a.score);
+      if (opts.onScore) opts.onScore(a.score, a);
+      if (!passed && opts.passScore && a.score >= opts.passScore) {
+        passed = true;
+        const badge = h('div', { class: 'speech-auto' }, '✅ نمره‌ی ' + (LL.faNum ? LL.faNum(a.score) : a.score) + ' — خودکار رفتیم مرحله‌ی بعد');
+        out.append(badge);
+        LL.autoDir(badge);
+        if (opts.onPass) opts.onPass(a.score, a);
+      }
+    }
 
     async function start() {
+      if (wbusy) return;
       if (busy) { abort(); return; }
       if (LL.Mic && LL.Mic.active) { status.textContent = 'اول ضبط را تمام کن، بعد تصحیح.'; return; }
       if (!available()) { status.textContent = errText(nativeBridge() ? 'native-unavailable' : 'unsupported'); return; }
       LL.clear(out);
       LL.Audio.stop();
       busy = true;
+      if (wbtn) wbtn.disabled = true;
       btn.classList.add('on');
       btn.textContent = '⏹ توقف';
-      status.textContent = '🎧 گوش می‌دهم… واضح و کمی بلندتر بگو.';
+      live.textContent = '';
+      status.textContent = multi ? '🎧 گوش می‌دهم… کلمه‌ها را با مکث کوتاه بگو.' : '🎧 گوش می‌دهم… واضح و کمی بلندتر بگو.';
       try {
-        const r = await recognize({ timeout: 14000 });
+        const r = await recognize({
+          text: target,
+          timeout: multi ? 22000 : 16000,
+          silenceMs: 1500,
+          onPartial: function (t) {
+            live.textContent = t || '';
+            if (multi && t) {
+              const n = best(target, [t]).missing;
+              status.textContent = n
+                ? '🎧 گوش می‌دهم… ' + (LL.faNum ? LL.faNum(parts.length - n) : parts.length - n) + ' از ' + (LL.faNum ? LL.faNum(parts.length) : parts.length) + ' کلمه'
+                : '🎧 همه را شنیدم؛ ادامه بده…';
+            }
+          }
+        });
         const a = best(target, r.alternatives);
-        render(a, r.via);
-        record(opts.promptId, a.score);
-        if (opts.onScore) opts.onScore(a.score, a);
-        if (!passed && opts.passScore && a.score >= opts.passScore) {
-          passed = true;
-          const badge = h('div', { class: 'speech-auto' }, '✅ نمره‌ی ' + (LL.faNum ? LL.faNum(a.score) : a.score) + ' — خودکار رفتیم مرحله‌ی بعد');
-          out.append(badge);
-          LL.autoDir(badge);
-          if (opts.onPass) opts.onPass(a.score, a);
-        }
+        commit(a, r.via);
       } catch (e) {
         if (e && e.code === 'aborted') status.textContent = 'متوقف شد.';
         else status.textContent = errText(e && e.code);
       } finally {
         busy = false;
+        live.textContent = '';
+        if (wbtn) wbtn.disabled = false;
         btn.classList.remove('on');
         btn.textContent = '🎤 بگو تا تصحیح کنم';
       }
     }
 
+    /* ── word-by-word mode: one word per take, built for multi-word drills ── */
+    function buildWords() {
+      if (panel) return panel;
+      panel = h('div', { class: 'swm' });
+      const chips = h('div', { class: 'swm-chips', dir: 'ltr' });
+      const count = h('div', { class: 'swm-count muted small' });
+      const current = h('div', { class: 'swm-current', dir: 'ltr' });
+      const note = h('div', { class: 'swm-note muted small' }, 'هر بار فقط یک کلمه می‌پرسم؛ همین که شنید، خودش می‌رود کلمه‌ی بعد.');
+      const mic = h('button', { class: 'btn primary swm-mic', type: 'button' }, '🎤 این کلمه را بگو');
+      const model = h('button', { class: 'btn ghost', type: 'button' }, '🔊 مدل');
+      const again = h('button', { class: 'btn ghost', type: 'button' }, '↺ از اول');
+      const close = h('button', { class: 'icon-btn swm-close', type: 'button', 'aria-label': 'بستن' }, '✕');
+
+      function paint() {
+        LL.clear(chips);
+        parts.forEach(function (w, i) {
+          chips.append(h('span', { class: 'swm-chip' + (i < at ? ' done' : i === at ? ' now' : '') }, w));
+        });
+        if (at < parts.length) {
+          current.textContent = parts[at];
+          mic.disabled = false;
+          mic.textContent = '🎤 این کلمه را بگو';
+        } else {
+          current.textContent = '✅ ' + (LL.faNum ? LL.faNum(parts.length) : parts.length) + ' از ' + (LL.faNum ? LL.faNum(parts.length) : parts.length);
+          mic.disabled = true;
+          mic.textContent = 'تمام شد';
+        }
+        count.textContent = (LL.faNum ? LL.faNum(Math.min(at, parts.length)) : Math.min(at, parts.length)) + ' / ' + (LL.faNum ? LL.faNum(parts.length) : parts.length);
+      }
+
+      async function listenOne() {
+        if (wbusy || busy || at >= parts.length) return;
+        if (!available()) { note.textContent = errText(nativeBridge() ? 'native-unavailable' : 'unsupported'); return; }
+        wbusy = true;
+        mic.disabled = true;
+        mic.textContent = '⏹ در حال گوش دادن…';
+        note.textContent = '🎧 فقط «' + parts[at] + '» را بگو.';
+        live.textContent = '';
+        LL.Audio.stop();
+        try {
+          const r = await recognize({
+            text: parts[at],
+            timeout: 9000,
+            silenceMs: 1200,
+            onPartial: function (t) { live.textContent = t || ''; }
+          });
+          const a = best(parts[at], r.alternatives);
+          if (a.score >= 50) {
+            heard[at] = a.heard || parts[at];
+            at++;
+            note.textContent = '✅ آفرین!';
+            if (LL.Audio.sfx) LL.Audio.sfx('ok');
+          } else {
+            note.textContent = 'دوباره؛ «' + parts[at] + '» را واضح‌تر و بلندتر بگو.';
+          }
+        } catch (e) {
+          if (e && e.code === 'aborted') note.textContent = 'متوقف شد.';
+          else note.textContent = errText(e && e.code);
+        }
+        wbusy = false;
+        live.textContent = '';
+        paint();
+        if (at >= parts.length) finishWords();
+      }
+
+      function finishWords() {
+        const said = heard.map(function (x) { return x || ''; }).filter(Boolean).join(' ');
+        if (!said) return;
+        const a = best(target, [said], { listMode: true });
+        LL.clear(out);
+        commit(a, 'words');
+        status.textContent = 'همه‌ی کلمه‌ها را گفتی ✓';
+      }
+
+      mic.addEventListener('click', listenOne);
+      model.addEventListener('click', function () { LL.Audio.say(parts[at] || target, { rate: 0.62 }); });
+      again.addEventListener('click', function () {
+        at = 0; heard.length = 0; LL.clear(out); live.textContent = '';
+        note.textContent = 'از اول؛ هر بار فقط یک کلمه.';
+        paint();
+      });
+      close.addEventListener('click', function () { panel.remove(); panel = null; at = 0; heard.length = 0; live.textContent = ''; });
+      panel.append(
+        h('div', { class: 'swm-head' }, h('b', {}, '🧩 کلمه‌به‌کلمه'), count, close),
+        chips, current,
+        h('div', { class: 'swm-actions' }, model, mic, again),
+        note);
+      paint();
+      return panel;
+    }
+
+    function openWords() {
+      if (busy) return;
+      if (LL.Mic && LL.Mic.active) { status.textContent = 'اول ضبط را تمام کن، بعد تصحیح.'; return; }
+      const p = buildWords();
+      if (!p.isConnected) box.append(p);
+      p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     function render(a, via) {
-      status.textContent = via === 'android' ? 'شنیده شد ✓ (تشخیص گفتار گوشی)' : 'شنیده شد ✓';
+      status.textContent = via === 'android' ? 'شنیده شد ✓ (تشخیص گفتار گوشی)' : via === 'words' ? 'نتیجه‌ی کلمه‌به‌کلمه ✓' : 'شنیده شد ✓';
       const ring = h('div', { class: 'score-ring' }, h('b', {}, LL.faNum ? LL.faNum(a.score) : String(a.score)));
       ring.style.setProperty('--p', String(a.score));
       ring.classList.add(a.score >= 80 ? 'good' : a.score >= 55 ? 'warn' : 'bad');
@@ -490,13 +787,15 @@
           a.tips.map(function (t) { return h('div', { class: 'speech-tip' }, h('b', {}, t.title), h('div', {}, t.text)); })));
       }
 
-      const retry = h('button', { class: 'btn primary', type: 'button', onclick: start }, '🔁 دوباره بگو');
-      const model = h('button', { class: 'btn ghost', type: 'button', onclick: function () { LL.Audio.say(target, { rate: 0.62 }); } }, '🐢 مدل را بشنو');
-      out.append(h('div', { class: 'speech-actions' }, retry, model));
+      const actions = [h('button', { class: 'btn primary', type: 'button', onclick: start }, '🔁 دوباره بگو'),
+        h('button', { class: 'btn ghost', type: 'button', onclick: function () { LL.Audio.say(target, { rate: 0.62 }); } }, '🐢 مدل را بشنو')];
+      if (multi) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: openWords }, '🧩 کلمه‌به‌کلمه'));
+      out.append(h('div', { class: 'speech-actions' }, actions));
     }
 
     btn.addEventListener('click', start);
-    box.append(head, hint, btn, status, out);
+    if (wbtn) wbtn.addEventListener('click', openWords);
+    box.append(head, guide, hint, btn, wbtn, status, live, out);
     return box;
   }
 
@@ -513,6 +812,8 @@
     check: check,
     _norm: norm,
     _words: words,
-    _align: align
+    _align: align,
+    _isList: isList,
+    _listParts: listParts
   };
 })(window);

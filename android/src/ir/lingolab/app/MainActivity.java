@@ -55,6 +55,8 @@ public class MainActivity extends Activity {
     private SpeechRecognizer recognizer;
     private boolean listening;
     private int sttId = -1;
+    private volatile String sttPartial = "";
+    private volatile ArrayList<String> lastResults = new ArrayList<String>();
 
     private static final int REQ_BACKUP_SAVE = 501;
     private static final int REQ_BACKUP_OPEN = 502;
@@ -690,8 +692,21 @@ public class MainActivity extends Activity {
             @Override public void onRmsChanged(float rmsdB) { }
             @Override public void onBufferReceived(byte[] buffer) { }
             @Override public void onEndOfSpeech() { }
-            @Override public void onPartialResults(Bundle partialResults) { }
             @Override public void onEvent(int eventType, Bundle params) { }
+
+            @Override
+            public void onPartialResults(Bundle partialResults) {
+                if (!listening) return;
+                ArrayList<String> alts = partialResults == null ? null
+                        : partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (alts == null || alts.isEmpty()) return;
+                String text = alts.get(0);
+                if (text == null) return;
+                text = text.trim();
+                if (text.isEmpty()) return;
+                sttPartial = text;
+                emitSttPartial(sttId, text);
+            }
 
             @Override
             public void onError(int error) {
@@ -699,6 +714,17 @@ public class MainActivity extends Activity {
                 listening = false;
                 int id = sttId;
                 sttId = -1;
+                // A pause after the last word can surface as "no match" even
+                // though a good partial guess exists. Keep what was heard.
+                if ((error == SpeechRecognizer.ERROR_NO_MATCH
+                        || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                        || error == 12) && sttPartial != null && !sttPartial.isEmpty()) {
+                    ArrayList<String> alts = new ArrayList<String>();
+                    alts.add(sttPartial);
+                    alts.addAll(lastResults);
+                    emitStt(id, alts, true, 0);
+                    return;
+                }
                 emitStt(id, null, false, error);
             }
 
@@ -710,6 +736,7 @@ public class MainActivity extends Activity {
                 sttId = -1;
                 ArrayList<String> alts = results == null ? null
                         : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                lastResults = alts == null ? new ArrayList<String>() : alts;
                 emitStt(id, alts, true, 0);
             }
         });
@@ -718,9 +745,17 @@ public class MainActivity extends Activity {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
-        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        /* Multi-word drills need a longer tail: the default engine closes on the
+           first short pause, so "pen, bed, top…" would lose everything after the
+           first word. Ask for partials and give the learner room between words. */
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L);
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1200L);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        sttPartial = "";
+        lastResults = new ArrayList<String>();
         listening = true;
         try {
             recognizer.startListening(intent);
@@ -734,11 +769,27 @@ public class MainActivity extends Activity {
     private void stopListening() {
         listening = false;
         sttId = -1;
+        sttPartial = "";
         if (recognizer != null) {
             try {
                 recognizer.cancel();
             } catch (Throwable ignored) { }
         }
+    }
+
+    private void emitSttPartial(int id, String text) {
+        if (id < 0 || text == null || text.isEmpty()) return;
+        final String js = "window.__sttPartial && window.__sttPartial(" + id + "," + JSONObject.quote(text) + ")";
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (web != null) {
+                    try {
+                        web.evaluateJavascript(js, null);
+                    } catch (Throwable ignored) { }
+                }
+            }
+        });
     }
 
     private void emitStt(int id, ArrayList<String> alts, boolean ok, int error) {

@@ -3,6 +3,10 @@
   "description": "آموزش تعاملی انگلیسی از A1 تا C2 و آیلتس — وب‌اپ آفلاین + اپ اندروید",
   "homepage": "https://amirhossin-mortezaee.github.io/LingoLab/",
   "releases": {
+    "v1.5.0": {
+      "name": "لینگولب ۱.۵.۰",
+      "body": "## تازه‌ها\n- طراحی سه‌بعدی و برجسته‌ی رابط کاربری، تشخیص گفتار پیوسته برای چند کلمه‌ی پشت‌سرهم، راهنمای «چطور بگم» و حالت کلمه‌به‌کلمه\n\n## فایل‌ها\n- LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10500).\n- LingoLab.aab — آپلود در Google Play Console.\n- lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین."
+    },
     "v1.4.9": {
       "name": "انیمیشن‌های تازه",
       "body": "## تازه‌ها\n- حرکت و جان تازه در خانه، مسیر، درس و صفحه‌ی نتیجه: شمارش امتیاز، هاله‌ی متحرک هیرو، حلقه‌ی هدف و ریپل روی دکمه‌ها\n\n## فایل‌ها\n- LingoLab.apk — نصب مستقیم روی گوشی (versionCode 10409).\n- LingoLab.aab — آپلود در Google Play Console.\n- lingolab-offline.html — نسخه‌ی تک‌فایل آفلاین."
